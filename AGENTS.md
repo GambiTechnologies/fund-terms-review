@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Article data and recorded model outputs live in src/lib/review-data.ts; components read only from there. Why: the site must show exact recorded data, never generated predictions.
+- Repository-local references render as plain citations (Doc), private HF artifacts as unlinked names (Priv), public web sources as links (Src). Why: no broken internal links, nothing private fetched.
+- Fonts are system serif/sans stacks only. Why: the site makes no external network requests.
