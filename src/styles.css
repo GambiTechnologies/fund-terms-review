@@ -160,4 +160,8 @@
   }
   html { scroll-padding-top: 4rem; }
   a { text-underline-offset: 3px; }
+  :where(a, button, input, summary):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
 }

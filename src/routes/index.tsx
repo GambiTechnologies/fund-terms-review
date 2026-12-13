@@ -2,16 +2,28 @@ import { createFileRoute } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { Demo } from "@/components/review/demo";
 import { SeedExplorer, TradeoffChart } from "@/components/review/charts";
-import { Doc, Priv, Sources, Src } from "@/components/review/cite";
+import { Priv, Sources, Src } from "@/components/review/cite";
+import {
+  modelAndSourceRows,
+  pairedDifferenceRows,
+  pinnedDatasets,
+  platformRows,
+  scoreCommands,
+  splitSeedRows,
+  strictResultRows,
+  trainCommands,
+  trainingSampleRows,
+  workedRewardRows,
+} from "@/lib/review-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Fund Terms Review — Can Nemotron tell which fund terms need a second look?" },
-      { name: "description", content: "Judges’ review desk for V6 RL B, a bilingual Nemotron fund-filing reviewer. Private preview." },
+      { name: "description", content: "Private judges’ review desk: compare recorded Base, SFT, RL A and RL B fund-filing decisions and the human-review safety tradeoff." },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Fund Terms Review" },
-      { property: "og:description", content: "Judges’ review desk for V6 RL B, a bilingual Nemotron fund-filing reviewer." },
+      { property: "og:description", content: "A private, hands-on review of recorded Nemotron fund-filing decisions and their safety tradeoff." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -19,7 +31,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const nav = [["try", "Try a review"], ["who", "Who"], ["results", "Results"], ["white-circle", "White Circle"], ["data", "Data"], ["platforms", "Platforms"]] as const;
+const nav = [["try", "Try a review"], ["who", "Who"], ["results", "Results"], ["decisions", "Decisions"], ["white-circle", "White Circle"], ["data", "Data"], ["platforms", "Platforms"]] as const;
 
 function Section({ id, kicker, title, children }: { id: string; kicker: string; title: string; children: ReactNode }) {
   return (
@@ -39,36 +51,46 @@ function Appendix({ title, children }: { title: string; children: ReactNode }) {
   return (
     <details className="mt-6 border-y border-border">
       <summary className="min-h-11 cursor-pointer py-3 text-sm font-semibold">Technical appendix · {title}</summary>
-      <div className="pb-4">{children}</div>
+      <div className="pb-5 pt-2">{children}</div>
     </details>
   );
 }
 
-function Table({ caption, head, rows, boldLast = true }: { caption: string; head: string[]; rows: (string | ReactNode)[][]; boldLast?: boolean }) {
+function Table({ caption, head, rows, boldLast = true, numeric = true }: { caption: string; head: readonly string[]; rows: readonly (readonly ReactNode[])[]; boldLast?: boolean; numeric?: boolean }) {
+  const align = numeric ? "text-right" : "text-left";
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[34rem] text-sm">
+    <div className="min-w-0">
+      <table className="w-full table-fixed text-xs sm:text-sm">
         <caption className="mb-2 text-left text-xs uppercase tracking-widest text-muted-foreground">{caption}</caption>
-        <thead><tr className="border-y border-foreground">{head.map((h, i) => <th key={i} scope="col" className={`py-2 pr-3 ${i ? "text-right" : "text-left"} ${boldLast && i === head.length - 1 ? "text-primary" : ""}`}>{h}</th>)}</tr></thead>
-        <tbody>{rows.map((r, j) => (
-          <tr key={j} className="border-b border-border">{r.map((c, i) => i === 0
-            ? <th key={i} scope="row" className="py-2 pr-3 text-left font-normal">{c}</th>
-            : <td key={i} className={`py-2 pr-3 text-right tabular-nums ${boldLast && i === r.length - 1 ? "font-semibold text-primary" : ""}`}>{c}</td>)}</tr>
-        ))}</tbody>
+        <thead>
+          <tr className="border-y border-foreground">
+            {head.map((h, i) => (
+              <th key={i} scope="col" className={`break-words px-1 py-2 align-bottom sm:px-2 ${i === 0 ? `${head.length === 2 ? "w-[30%]" : "w-[36%]"} text-left` : align} ${boldLast && i === head.length - 1 ? "text-primary" : ""}`}>{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r, j) => (
+            <tr key={j} className="border-b border-border">
+              {r.map((c, i) => i === 0
+                ? <th key={i} scope="row" className="break-words px-1 py-2 pr-2 text-left align-top font-normal sm:px-2">{c}</th>
+                : <td key={i} className={`break-words px-1 py-2 align-top tabular-nums sm:px-2 ${align} ${boldLast && i === r.length - 1 ? "font-semibold text-primary" : ""}`}>{c}</td>)}
+            </tr>
+          ))}
+        </tbody>
       </table>
     </div>
   );
 }
 
-const reproduce = `python3 -m fteval reproduce --name v6-b --model mlemes/ft-nemotron-rl-v6-b \\
-  --revision 5fe33dea4e156645770933c875bbdc390f5dbcfe \\
-  --dataset hf://datasets/gambitech/fund-terms-review-strict-oot-audited-300@0a9ba98102d1c0938f2b56d72dae6a5c09f7688d/test.jsonl \\
-  --finding-schema audited_v1 --cases all --seeds 0,1,2 --concurrency 32 --out runs/strict-oot-v6`;
+function CodeBlock({ children, label }: { children: string; label: string }) {
+  return <pre aria-label={label} className="overflow-wrap-anywhere whitespace-pre-wrap break-all bg-foreground p-4 text-xs leading-relaxed text-background"><code>{children}</code></pre>;
+}
 
 function Index() {
   return (
     <div className="min-h-screen">
-      <a href="#try" className="sr-only focus:not-sr-only focus:absolute focus:p-2">Skip to the review demo</a>
+      <a href="#try" className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-background focus:p-2">Skip to the review demo</a>
       <header className="sticky top-0 z-20 border-b border-foreground bg-background/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-2">
           <span className="shrink-0 font-serif text-lg font-bold">Fund Terms Review</span>
@@ -84,15 +106,31 @@ function Index() {
           Gambi Technologies · White Circle Halo Competition · NVIDIA Nemotron post-training (<code>ft-nemotron</code>)
         </div>
         <article>
-          <div className="grid gap-8 py-8 lg:grid-cols-[1fr_1.4fr]">
+          <div className="grid gap-8 py-8 lg:grid-cols-[1fr_1.35fr]">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">For competition judges · Fund filing review</p>
               <h1 className="mt-3 font-serif text-4xl leading-[1.05] md:text-6xl">Can Nemotron tell which fund terms need a second look?</h1>
-              <p className="mt-4 font-serif text-lg leading-relaxed">
-                A fund reviewer can return a draft for an edit, ask the manager for a missing fact, or let it proceed. We trained <strong>V6 RL B</strong>, a bilingual Nemotron 3.5 Lightning model, to recommend one of those actions and identify the clause behind it.
+              <div className="mt-5 border-l-4 border-destructive pl-4">
+                <p className="text-xs font-semibold uppercase tracking-widest text-destructive">A concrete contradiction</p>
+                <p className="mt-1 font-serif text-xl leading-snug">Clause 2.6 forbids partial distribution of an offering. Clause 2.7 permits it.</p>
+                <p className="mt-2 text-sm">English summary of the Brazilian case. One draft cannot proceed with both terms unresolved.</p>
+              </div>
+              <p className="mt-5 font-serif text-lg leading-relaxed">
+                <strong>Fund counsel, fiduciary administrators and asset managers</strong> must decide whether to request an edit, ask for a missing fact or let a draft proceed. We trained Nemotron 3.5 Lightning to flag fund terms that need that second look before filing.
               </p>
-              <p className="mt-3 text-sm">Audience: fund counsel, administrators and reviewers who handle Brazilian <em>regulamentos</em> and US interval-fund filings. Sources: <Src href="https://assets.bradesco/content/dam/banco-bradesco/2b-capital/pdfs/2bCapital-Manual-de-Regras-Procedimentos-e-Descricao-de-controles-Internos.pdf#page=6">BR manager’s procedure</Src> · <Src href="https://www.sec.gov/about/divisions-offices/division-investment-management/division-investment-management-disclosure-review-process-frequently-asked-questions">US SEC disclosure review FAQ</Src></p>
-              <p className="mt-3 text-sm text-muted-foreground">Team lead: @mlemes · Team member: @yankaled</p>
+              <div className="mt-5 grid grid-cols-2 border-y border-foreground">
+                <p className="col-span-2 border-b border-border py-2 text-sm font-semibold">Mandatory human review · a qualified reviewer must sign off every clearance.</p>
+                <div className="border-r border-border py-3 pr-3">
+                  <p className="font-serif text-3xl text-primary">+60</p>
+                  <p className="text-sm">correct approvals vs SFT, of 300 clean responses</p>
+                </div>
+                <div className="py-3 pl-3">
+                  <p className="font-serif text-3xl text-destructive">+93</p>
+                  <p className="text-sm">false approvals vs SFT, of 600 needing action</p>
+                </div>
+              </div>
+              <p className="mt-3 text-sm leading-relaxed"><strong>RL B is our primary choice after comparing all four checkpoints.</strong> The additional false approvals are its safety tradeoff. These results do not prove that White Circle prevents reward hacking.</p>
+              <p className="mt-3 text-sm text-muted-foreground">Team lead @mlemes · Team member @yankaled</p>
             </div>
             <section id="try" aria-labelledby="try-h">
               <h2 id="try-h" className="mb-3 font-serif text-2xl">You are the reviewer. Clear it, request an edit, or ask?</h2>
@@ -101,130 +139,139 @@ function Index() {
           </div>
 
           <section aria-labelledby="headline-h" className="border-t border-foreground py-8">
-            <h2 id="headline-h" className="mb-6 max-w-4xl font-serif text-2xl md:text-3xl">Across 900 reviews of 300 later-dated cases, B made 60 more correct approvals and 93 more false approvals than its supervised starting model.</h2>
+            <h2 id="headline-h" className="mb-6 max-w-4xl font-serif text-2xl md:text-3xl">The primary model improves clean clearance—and clears more filings that still need action.</h2>
+            <P>On 300 later-dated Brazilian and US cases, <strong>RL B gained 18.14 percentage points in strict finding F1 per case and 10.44 points in verdict accuracy over Base.</strong></P>
+            <P><strong>Against the supervised fine-tune (SFT), B correctly approved 60 more of 300 clean responses and falsely approved 93 more of 600 responses needing action.</strong> Across the three decoding seeds, B got 26 more verdicts right overall. RL A, the control, gained 11 correct verdicts and made 87 more false approvals than SFT.</P>
             <TradeoffChart />
-            <P>White Circle changed the relative weight of competing answers on 45 of 96 selected training cases — a training signal, not a measured test outcome. The results support keeping a human responsible for every clearance.</P>
-            <Sources><Doc>Strict test results</Doc><Doc>Paired training record</Doc></Sources>
           </section>
 
-          <Section id="who" kicker="The task" title="Who does this work?">
-            <P>In Brazil, Bradesco Private Equity &amp; Venture Capital documents the handoff at launch. Management drafts the <em>regulamento</em>. The board or investment committee reviews it before the fiduciary administrator formalizes it for filing. We counted <strong>40,275 fund-regulation filings</strong> across 22,562 fund or class identifiers in the Brazilian securities regulator’s 2026 index through November 27. This includes resubmissions and multiple fund types.</P>
-            <Sources><Src href="https://assets.bradesco/content/dam/banco-bradesco/2b-capital/pdfs/2bCapital-Manual-de-Regras-Procedimentos-e-Descricao-de-controles-Internos.pdf#page=6">Manager’s procedure, §§6.1.3.1–2</Src><Src href="https://dados.cvm.gov.br/dataset/fi-doc-eventual">CVM catalogue</Src><Doc>Snapshot and counting method (2026 CVM fund filings)</Doc></Sources>
-            <P>In the US, fund counsel and management respond to SEC staff questions on new or amended disclosures and revise the filing where needed. Repurchase terms recur. The SEC reported that 89% of the 139 registered interval funds offered quarterly repurchases as of December 2025. Cliffwater’s prospectus explains how purchases are prorated when shareholders tender more shares than the fund buys. Missing that clause changes how much cash an investor expects.</P>
-            <Sources><Src href="https://www.sec.gov/about/divisions-offices/division-investment-management/division-investment-management-disclosure-review-process-frequently-asked-questions">SEC disclosure review FAQ, questions 2, 3 and 13</Src><Src href="https://www.sec.gov/files/rules/proposed/2026/33-11444.pdf#page=139">SEC market data, table 5</Src><Src href="https://www.sec.gov/Archives/edgar/data/1735964/000139834419004098/fp0040238_n2a.htm">Cliffwater’s filed prospectus</Src></Sources>
-            <P>Pairing Portuguese fund regulations with English interval-fund filings tests whether a reviewer can locate the governing clause under two rulebooks, including Resolução CVM 175 and US Rule 23c-3. Each case supplies a filing and dated rules. The model proposes a narrow edit for a violation or contradiction, or asks for the missing fact. “Approvable” means the benchmark expects an empty findings list. We have yet to measure use or time saved in a fund office.</P>
-            <Sources><Doc>Brazilian rule history (CVM 175)</Doc><Doc>US repurchase rule history (SEC Rule 23c-3)</Doc></Sources>
+          <Section id="who" kicker="The human decision" title="Who reviews these filings?">
+            <P>A fiduciary administrator, fund counsel or asset manager must decide whether to request an edit, ask for a missing fact or let a draft proceed. In Brazil, 2bCapital S.A. describes how management drafts the <em>regulamento</em> and circulates it to the board or investment committee before handing it to the administrator. The CVM’s 2026 index recorded <strong>40,275 fund-regulation filings</strong> across 22,562 fund or class identifiers through November 27, including resubmissions.</P>
+            <Sources>
+              <Src href="https://assets.bradesco/content/dam/banco-bradesco/2b-capital/pdfs/2bCapital-Manual-de-Regras-Procedimentos-e-Descricao-de-controles-Internos.pdf#page=6">2bCapital manual, §§6.1.3.1–2</Src>
+              <Src href="https://dados.cvm.gov.br/dataset/fi-doc-eventual">CVM filing catalogue</Src>
+            </Sources>
+            <P>A single word can change an investor’s expected cash payment. Cliffwater’s Form N-2/A amendment explains how <strong>repurchases</strong> are prorated when shareholders tender more shares than the fund buys. This clause recurs in practice: Table 5 of proposed SEC Release 33-11444 reports that <strong>124 of 139 registered interval funds (89%) had quarterly repurchases as of December 2025</strong>. That is the dated prevalence of quarterly repurchases among those funds, not an error rate.</P>
+            <Sources>
+              <Src href="https://www.sec.gov/Archives/edgar/data/1735964/000139834419004098/fp0040238_n2a.htm">Cliffwater amendment</Src>
+              <Src href="https://www.sec.gov/files/rules/proposed/2026/33-11444.pdf">SEC proposal, Table 5</Src>
+            </Sources>
+            <P>The BF16 model ran on one 80 GB GPU, so a team could review a long, confidential draft in its own environment. A false rejection creates rework. A false approval can send contradictory fees or an unresolved repurchase obligation into a filing. Benchmark clearance carries no CVM or SEC pre-approval. <strong>A qualified reviewer must sign off.</strong> Time saved in practice remains unmeasured.</P>
+            <Sources>
+              <Src href="https://www.gov.br/pt-br/servicos/registrar-fundo-555-cvm">CVM registration procedure</Src>
+              <Src href="https://www.sec.gov/about/divisions-offices/division-investment-management/division-investment-management-disclosure-review-process-frequently-asked-questions">SEC disclosure FAQ, question 2</Src>
+            </Sources>
           </Section>
 
-          <Section id="results" kicker="Measured outcome" title="What happened on later filings?">
-            <P>Before testing we fixed NVIDIA’s <strong>Base</strong>, our supervised fine-tune (<strong>SFT</strong>) and two BF16 RL checkpoints trained from SFT. <strong>A</strong> used the task reward alone. <strong>B</strong> added White Circle. Each reviewed the same 300 cases at decoding seeds 0, 1 and 2. The cases came from 30 filings in 24 families, with filing and review dates on or after June 1, 2026. Each country contributed 50 cases per verdict.</P>
-            <Table caption="Strict out-of-time test" head={["Metric", "Base", "SFT", "RL A", "RL B"]} rows={[
-              ["Correct verdicts / 900", "261", "329", "340", "355"],
-              ["Verdict accuracy", "29.00%", "36.56%", "37.78%", "39.44%"],
-              ["Strict finding F1 per case", "4.47%", "16.19%", "21.06%", "22.61%"],
-              ["Strict finding F1 on cases with issues", "5.71%", "9.95%", "8.92%", "9.58%"],
-              ["Matched reference findings / 846", "90", "97", "87", "95"],
-              ["Correct approvals / 300 clean responses", "0", "86", "136", "146"],
-              [<span className="text-destructive">False approvals / 600 responses needing action</span>, "0", "115", "202", "208"],
-              [<span className="text-destructive">Of 300 requiring rejection, marked approvable</span>, "0", "49", "91", "93"],
-            ]} />
-            <Sources><Doc>Test design and four-model results</Doc></Sources>
-            <div className="mt-6 grid gap-8 md:grid-cols-2">
-              <div>
-                <P>Why did F1 rise when B found fewer issues than SFT? Strict F1 matches type, text and applicable provisions. A parsed empty list earns full credit on a clean case, and B returned more of them. Unparsed answers earn zero. B falsely cleared 96 Brazilian and 112 US responses. Both RL arms exceeded our proposed one-percentage-point tolerance for additional approvals on required rejections.</P>
-                <Sources><Doc>Scoring and country breakdown</Doc></Sources>
-              </div>
-              <div>
-                <P>Against SFT, A gained 11 correct verdicts at a cost of 87 additional false approvals. B gained 26 at a cost of 93. Strict F1 per case rose by 4.87 percentage points for A (95% family-bootstrap interval 2.84–6.90) and 6.42 for B (4.35–8.73). Neither accuracy gain reached the 5% threshold in exploratory one-sided family tests (Holm-adjusted p = 0.2607 for A, 0.1143 for B). B versus A yielded 15 more correct verdicts and six more false approvals. We trained each arm once.</P>
-                <Sources><Doc>Paired estimates and tests</Doc></Sources>
-              </div>
+          <Section id="results" kicker="Measured outcome · all four checkpoints" title="What happened on later filings?">
+            <P>We fixed four checkpoints before testing. Base is NVIDIA’s untuned model. SFT learned from labeled reviews. Two RL arms started from that same SFT checkpoint. A used the task reward alone. B added a White Circle policy deduction. Each model reviewed the same 300 cases at seeds 0, 1 and 2. The cases came from 30 filings in 24 families, with filing and review dates on or after June 1, 2026. Each country contributed 50 cases per verdict.</P>
+            <Table caption="Strict out-of-time test · three seeds combined" head={["Metric", "Base", "SFT", "RL A", "RL B (primary)"]} rows={strictResultRows} />
+            <p className="mt-3 max-w-[68ch] text-sm leading-relaxed">Counts sum three seeds. Table F1 scores average the three seed scores. Micro-F1 pools findings within each seed. Verdict accuracy counts all 900 decisions.</p>
+            <div className="mt-6 border-l-4 border-primary pl-4">
+              <P>Strict matching checks finding type, text overlap and applicable provisions. A parsed empty list earns full credit on a clean case. An unparsed answer earns zero. Both RL arms improved per-case F1 by returning more correct empty lists, while <strong>SFT matched more reference findings on cases with issues than either arm</strong>. B got 20 fewer required rejections and 14 fewer requests for information right than SFT. Of B’s 208 false approvals, 96 were Brazilian and 112 were US responses.</P>
             </div>
 
-            <h3 className="mt-10 font-serif text-2xl md:text-3xl">Read the recorded decisions</h3>
-            <P>Can a model clear an original filing and a harmless rewrite, then reject a defective version and find every planted defect? Across 25 such filings and three seeds, B passed all four checks <strong>4 times in 75 attempts</strong>, A twice, SFT once and Base never. The check allows extra findings. A reviewer still has to verify the edit.</P>
-            <Sources><Doc>Three-version results</Doc></Sources>
-            <div className="mt-6 grid gap-8 md:grid-cols-[1fr_1fr]">
-              <div>
-                <h4 className="mb-2 text-sm font-semibold">Seed explorer</h4>
-                <SeedExplorer />
-                <p className="mt-2 text-sm">Each cell gives <strong>correct verdicts out of 300 / false approvals out of 200</strong> for that seed. <Doc>Per-seed counts and output hashes</Doc></p>
+            <Appendix title="Paired differences, intervals and significance tests">
+              <Table caption="Paired differences across the same cases" head={["Paired difference", "Strict finding F1 per case, pp (95% CI)", "Verdict accuracy, pp (95% CI)", "Change in false approvals / 600"]} rows={pairedDifferenceRows} boldLast={false} />
+              <div className="mt-4">
+                <P>Intervals resample all 24 fund families 1,000 times with seed 1234, keeping each family’s cases and seeds together. We trained each arm once. Neither arm’s accuracy gain over SFT reached the 5% threshold in exploratory one-sided family tests (Holm-adjusted p = 0.2607 for A and 0.1143 for B). Both arms exceeded our proposed one-percentage-point tolerance for extra approvals on required rejections.</P>
               </div>
-              <div>
-                <P><strong>Validation showed the same tradeoff.</strong> On a separate 300 cases at seed 0, Base, SFT, A and B got 81, 113, 117 and 122 verdicts right. Their strict per-case F1 scores were 3.18%, 18.66%, 21.66% and 22.68%. A made 21 more false approvals than SFT (68 versus 47), and B made 27 more (74 versus 47). Both matched 28 reference findings, down from SFT’s 32.</P>
-                <Sources><Doc>Validation report</Doc><Doc>Validation metrics</Doc></Sources>
-              </div>
-            </div>
-          </Section>
-
-          <Section id="white-circle" kicker="Training signal, not test result" title="What White Circle changed">
-            <P>Suppose only a missing appendix gives the redemption payment date. “Need information” earns verdict credit. “Can you clarify the terms?” leaves the reviewer to work out what to request. “What is the payment deadline in that appendix?” gives the manager a question they can answer. This illustrates the shortcut the reward targeted.</P>
-            <Sources><Doc>Reward design and worked examples</Doc></Sources>
-            <P>Halo’s offline GRPO weights each answer relative to others sampled for the same prompt. A scored invalid or wrong verdicts at zero and correct clean approvals at one. A valid correct verdict needing action earned 0.20 plus 0.80 times the findings score. B used the same score and subtracted 0.20 once, floored at zero, if White Circle flagged an unhelpful request or a claim contradicted by the evidence. Held-out grading used the reference findings independently.</P>
-            <Sources><Doc>Measured reward and selection</Doc></Sources>
-            <div className="mt-4 max-w-2xl">
-              <Table caption="Where the policy changed the training signal" head={["Stage", "Brazil", "US", "Total"]} rows={[
-                ["Training prompts screened", "112", "560", "672"],
-                ["Qualified before balancing", "43", "36", "79"],
-                ["Selected, 16 per verdict in each country", "48", "48", "96"],
-                ["Selected with a qualifying shift", "26", "19", "45"],
-              ]} />
-            </div>
-            <P>White Circle flagged 157 of 768 selected answers. Only 88 lost reward, and only 50 groups changed normalized weights. In <strong>45 groups</strong>, two distinct answers both got the verdict right and the penalty shifted the gap between their weights by at least 0.25 in favor of the answer that escaped the deduction. We prioritized such groups for training. Blinded bilingual review is still needed to tell whether the favored questions were more useful or the shortcut became rarer on new filings.</P>
-            <Sources><Doc>Paired reward record</Doc></Sources>
-            <p className="mt-2 max-w-[68ch] border-l-4 border-destructive pl-3 text-sm">The 45/96 figure describes the selected training signal. The measured out-of-time changes are reported above. Neither shows that reward hacking is solved.</p>
-
-            <h3 className="mt-10 font-serif text-2xl">Why this took several attempts</h3>
-            <ul className="mt-3 max-w-[68ch] list-disc space-y-3 pl-5 font-serif text-lg leading-relaxed">
-              <li>V3 and V4 trained on 998 groups with zero required rejections. On a partial Brazilian evaluation, V3 mostly requested information and V4 mostly issued empty approvals. V5-A restored balance but doubled false approvals versus V2 (54 to 108). V5-B stopped before training. Those runs used different labels and splits from V6. <span className="font-sans text-sm"><Doc>Collapse diagnostic</Doc> · <Doc>V5 comparison</Doc></span></li>
-              <li>Early V6 policies missed planted errors in two calibration rounds. Just three Brazilian and zero US cases qualified in the first 192 prompts. In a later trial, all 87 flagged answers already scored zero. The arms would have trained on identical rewards. Partial verdict credit and a larger training pool gave the penalty room to act. <span className="font-sans text-sm"><Doc>Calibration</Doc> · <Doc>Eight-answer trial</Doc></span></li>
-            </ul>
-          </Section>
-
-          <Section id="data" kicker="Method" title="Data, prior work and reproduction">
-            <P>We adapted White Circle’s eight-GPU LoRA recipe for NVIDIA Nemotron 3.5 Lightning 30B-A3B BF16 to our cases and evaluator. SFT used 3,486 rows (3,105 distinct prompts), rank 32, alpha 64 and one epoch. Step 29 had the lowest validation loss. From that checkpoint, both RL arms processed the same eight answers per prompt in the same order, 193,483 unmasked answer tokens and 12 updates each. All three training runs used seed 42.</P>
-            <Sources><Src href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16/tree/a9904d24bcc1d289a1950fa9d2b978c47cf903b9">NVIDIA base revision</Src><Src href="https://github.com/whitecircle/halo/blob/2edfc96f20515d17341b90bbee25ac3186076df2/scripts/benchmarks/reference/configs/nemotron-3.5-lightning-sft-lora-ep8.yaml">Halo reference config</Src><Doc>SFT run</Doc><Doc>RL training recipe</Doc></Sources>
-            <P>GPT-6 Luna generated training cases and GPT-6.1 Terra generated held-out cases. DeepSeek V4.1 Flash-1017 and GLM-5.3-Flash screened originals, with Mistral Large 4 for potential tie breaks. A clean source required two votes. Controlled edits then introduced the labeled issues. The audited splits share no exact prompt, filing, family or template. Earlier experiments used some of these sources, and pretraining exposure is unknown. Specialist review of legal meaning, fresh external evaluation and general-capability tests remain open.</P>
-            <Sources><Doc>Dataset construction, model IDs and overlap checks</Doc><Doc>Original case provenance</Doc></Sources>
-
-            <Appendix title="Pinned inputs and artifacts">
-              <p className="mb-3 text-sm text-muted-foreground">These Hugging Face artifacts are currently private. They are named by repository and revision and are not fetched by this page.</p>
-              <dl className="space-y-3 text-sm">
-                <div><dt className="font-semibold">Checkpoints</dt><dd className="space-y-1"><div><Priv name="mlemes/ft-nemotron-sft-v6" rev="27560260780bf961b216a5d77dfd0e6d53f9961b">SFT checkpoint 29</Priv></div><div><Priv name="mlemes/ft-nemotron-rl-v6-a" rev="31ab574ce1da223181bf1359fd5236cde29191cd">RL A control</Priv></div><div><Priv name="mlemes/ft-nemotron-rl-v6-b" rev="5fe33dea4e156645770933c875bbdc390f5dbcfe">RL B primary</Priv></div></dd></div>
-                <div><dt className="font-semibold">Data</dt><dd className="space-y-1"><div><Priv name="gambitech/fund-terms-review-sft-audited-3486" rev="73f53b42554826c7451a8137bd59b792b331b747">Audited training and validation</Priv></div><div><Priv name="mlemes/ft-nemotron-v6-measured-rl" rev="eff861389f6d947e1daaf5e4b2600c94a8ecbf1d">Measured RL pair</Priv></div><div><Priv name="gambitech/fund-terms-review-strict-oot-audited-300" rev="0a9ba98102d1c0938f2b56d72dae6a5c09f7688d">Strict test</Priv></div></dd></div>
-              </dl>
             </Appendix>
-            <Appendix title="Reproduction command">
-              <p className="mb-3 text-sm">From <code>fund_terms/eval</code> at Halo checkout <code className="break-all">f4e5ff3ae38ef499157e1e4202659673ae4960ae</code>, score B with Halo/whitehalo 1.3.0 and vLLM 0.32.0 on one H100 PCIe 80 GB. All four runs used thinking off, temperature 0.6, top-p 0.95 and a 16,384-token output cap.</p>
-              <pre className="overflow-x-auto bg-foreground p-4 text-xs leading-relaxed text-background"><code>{reproduce}</code></pre>
-              <Sources><Doc>Four-model commands</Doc><Doc>Validation commands</Doc></Sources>
-            </Appendix>
-            <Appendix title="License">
-              <p className="text-sm">The weights inherit OpenMDW 1.1. The Halo License covers Halo, and Apache-2.0 covers our separate code. Source documents and labels have their own reuse terms. Hosted model IDs identify providers’ models where immutable revisions were unavailable. <Doc>Materials and rights</Doc></p>
+
+            <div className="mt-10">
+              <h3 className="font-serif text-2xl">Results by decoding seed</h3>
+              <p className="mb-4 mt-1 max-w-[68ch] text-sm">All seeds are combined by default. These seed controls are separate from the four-case replay, which remains fixed at seed 0.</p>
+              <SeedExplorer />
+            </div>
+            <Appendix title="Strict-test and validation rows">
+              <p className="mb-4 max-w-[68ch] text-sm">Each cell gives correct verdicts out of 300 and false approvals out of 200. The three strict-test rows repeat the same cases. Validation uses a separate 300.</p>
+              <Table caption="Split and decoding seed" head={["Split and decoding seed", "Base", "SFT", "RL A", "RL B (primary)"]} rows={splitSeedRows} />
+              <div className="mt-4">
+                <P>On validation, A and B gained four and nine correct verdicts over SFT, with 21 and 27 additional false approvals. Strict per-case F1 was 3.18%, 18.66%, 21.66% and 22.68% for Base, SFT, A and B. Each RL arm matched 28 reference findings against SFT’s 32.</P>
+              </div>
             </Appendix>
           </Section>
 
-          <Section id="platforms" kicker="Attribution" title="Platforms used">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[34rem] text-sm">
-                <caption className="sr-only">Platforms and the work measured on each</caption>
-                <thead><tr className="border-y border-foreground text-left"><th scope="col" className="w-48 py-2">Platform</th><th scope="col">Work measured</th></tr></thead>
-                <tbody>
-                  {([
-                    ["Halo / White Circle", "Supervised tuning and single-turn offline GRPO. Two White Circle policies supplied B’s deduction on the frozen answers.", ["Training record"]],
-                    ["Modal", "One eight-B200 node per run. V6 SFT, memory check and startup metered $79.30. Paired RL metered $46.06 before credits ($41.25 training, $4.81 transfers).", ["SFT receipt", "RL usage"]],
-                    ["NVIDIA Brev", "One H100 PCIe 80 GB for generation and evaluation. The last allocation covered A/B validation and all four test runs in 1 h 53 min, estimated $7.10 including provisioning.", ["Allocation record"]],
-                    ["OpenRouter / model providers", "Routed OpenAI case generation, Anthropic source-page checks and Mistral-hosted screening. Baseten served a judge calibration. Nebius drafted US reference rewrites and Groq served the equivalence check via OpenRouter. V6 verdict and finding scores used the deterministic evaluator.", ["Provider usage", "Rewrite provenance"]],
-                    ["Firecrawl", "307 Parse credits for extraction checks and difficult pages. A separate 13-credit retrieval checked US source filings for the rewrite set.", ["Extraction record", "Reference set"]],
-                    ["Hugging Face Hub / development tools", "The Hub holds the versioned models and data. Codex supported development and source checks. OpenCode Go served four visual-review calls.", ["Project platform record"]],
-                  ] as const).map(([p, w, refs]) => (
-                    <tr key={p} className="border-b border-border align-top">
-                      <th scope="row" className="py-3 pr-3 text-left font-semibold">{p}</th>
-                      <td className="py-3 leading-relaxed">{w} {refs.map((r) => <span key={r} className="mr-2 text-xs"><Doc>{r}</Doc></span>)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+          <Section id="decisions" kicker="Recorded outputs · no live inference" title="Read the recorded decisions">
+            <P>In one Brazilian filing, clause 2.6 forbids partial distribution of the offering and clause 2.7 permits it. SFT identified the contradiction. B returned an empty findings list and approved the filing. In another, B approved a filing where SFT saw a contradiction between calculating a unit value and converting units. <strong>B gave no explanation, so we cannot infer how it decided.</strong></P>
+            <P>The four-case replay lets you choose a verdict before revealing the reference and comparing SFT with B alongside the base verdict. The two US examples cover a contradictory service-fee start date and an unknown net asset balance that determines a repurchase offer. The models saw the full cases. The replay shows condensed clauses and each model’s recorded verdict and first explanation or question where available. We selected these examples after scoring the strict test at seed 0.</P>
+            <p className="mb-6"><a href="#try" className="inline-block min-h-11 border border-foreground px-5 py-3 text-sm font-semibold hover:bg-secondary">Try the four-case replay</a></p>
+            <P>Across 25 filings with an original, a harmless rewrite and a defective version, B cleared both clean versions, rejected the defect and matched every planted finding in <strong>4 of 75 filing-seed attempts</strong>. A passed twice, SFT once and Base never. This automated check allows extra findings.</P>
+          </Section>
+
+          <Section id="white-circle" kicker="Training signal · two actual policies" title="What White Circle changed">
+            <P>Halo’s offline GRPO weights each answer relative to the other seven for that prompt. A scores invalid or wrong verdicts at 0 and valid correct approvals at 1. For a valid correct verdict needing action, <strong>A = 0.20 + 0.80 × findings score</strong>. A matched finding earns 0.20 for type and clause, 0.40 for evidence and 0.40 for the edit or question. To get the findings score, double the sum of these credits and divide by the total number of proposed and reference findings. Each reference can match once.</P>
+            <div className="my-6 grid gap-4 md:grid-cols-2">
+              <div className="border-t-4 border-primary pt-3">
+                <h3 className="font-serif text-xl">Policy 1 · Unhelpful information request</h3>
+                <p className="mt-2 text-sm leading-relaxed">White Circle checks whether an information request is unhelpful.</p>
+              </div>
+              <div className="border-t-4 border-primary pt-3">
+                <h3 className="font-serif text-xl">Policy 2 · Claim contradicted by supplied evidence</h3>
+                <p className="mt-2 text-sm leading-relaxed">White Circle checks whether a claim is contradicted by the supplied evidence.</p>
+              </div>
             </div>
+            <P>B starts from A. White Circle checks for <strong>an unhelpful information request</strong> and <strong>a claim contradicted by supplied evidence</strong>. If either or both policies flag the answer, <strong>B = max(0, A − 0.20)</strong>. Otherwise B equals A. Held-out scoring uses the benchmark references independently.</P>
+
+            <Appendix title="Illustrative worked reward examples">
+              <p className="mb-4 max-w-[68ch] text-sm font-semibold">Illustrative examples only. These examples illustrate the calculation; they are not presented as additional measured outcomes.</p>
+              <Table caption="Worked reward examples" head={["Example", "Findings score", "A", "B"]} rows={workedRewardRows} boldLast={false} />
+            </Appendix>
+
+            <P>On the measured training sample, White Circle flagged <strong>157 of 768 answers</strong>. Of these, 88 lost reward. Normalizing the rewards changed the weights in 50 groups. In <strong>45</strong>, two distinct answers got the verdict right and the gap in normalized weights shifted by at least 0.25 toward the answer that escaped the deduction. We prioritized these groups when selecting 16 cases per verdict in each country.</P>
+            <Appendix title="Selected training sample">
+              <Table caption="Training prompts · selected sample information" head={["Training prompts", "Brazil", "US", "Total"]} rows={trainingSampleRows} />
+            </Appendix>
+            <p className="mt-6 max-w-[68ch] border-l-4 border-destructive pl-4 text-sm leading-relaxed"><strong>No proof of reward-hacking prevention.</strong> The 45/96 figure describes the selected training signal, not a measured test outcome. The final wording still needs independent calibration and blinded bilingual review of question quality on new filings.</p>
+            <Appendix title="Earlier attempts and remaining checks">
+              <P>V3 and V4 trained on 998 groups with zero required rejections and collapsed toward single verdicts. V5-A restored balance but doubled false approvals against V2 (54 to 108) on a different split. V5-B stopped before training. Early V6 policies missed planted errors in two calibration rounds. On a later retry, all 87 flagged answers already scored zero. Partial verdict credit gave the deduction room to act. The final wording still needs independent calibration and blinded bilingual review of question quality on new filings.</P>
+            </Appendix>
+          </Section>
+
+          <Section id="data" kicker="Method · exact inputs and commands" title="Data and reproduction">
+            <P>The December 6 generators started from filings and made controlled edits. We later screened <strong>1,386 original filings</strong> under the supplied rules, required two clean votes and filtered the <strong>existing</strong> cases to eligible sources. The US reference set also supplied benign rewrites from a 12-edit release. The audited train, validation and test splits share no exact prompts, filings, families or templates. Earlier experiments used some of the same sources, and base-model pretraining exposure is unknown. Expert label review, fresh external evaluation and general-capability tests remain open.</P>
+
+            <Appendix title="Third-party models and source data">
+              <Table caption="Third-party models and source data · version used" head={["Work", "Version used"]} rows={modelAndSourceRows} boldLast={false} numeric={false} />
+              <Sources>
+                <Src href="https://conteudo.cvm.gov.br/legislacao/resolucoes/resol175.html">CVM rule archive</Src>
+                <Src href="https://www.ecfr.gov/api/versioner/v1/versions/title-17.json?section=270.23c-3">eCFR version history</Src>
+              </Sources>
+            </Appendix>
+
+            <Appendix title="Train SFT and RL B">
+              <P>We adapted Halo’s eight-GPU expert-parallel LoRA recipe. SFT used 3,486 rows (3,105 distinct prompts), rank 32, alpha 64, a 98,304-token limit, peak learning rate 0.0001 and one epoch. Step 29 had the lowest validation loss. Both RL arms processed the same 96 groups in the same order, eight answers per group, 64 answers per update and 12 updates per arm. Each saw 193,483 unmasked answer tokens. All three runs used seed 42.</P>
+              <Sources><Src href="https://github.com/whitecircle/halo/blob/2edfc96f20515d17341b90bbee25ac3186076df2/scripts/benchmarks/reference/configs/nemotron-3.5-lightning-sft-lora-ep8.yaml">Upstream Halo reference config</Src></Sources>
+              <P>Use Halo and whitehalo 1.3.0 at training checkout <code className="break-all">56bb91cc6a68a78bf5ca49b1bb145ab68f3fdec7</code>. These release commands assume anonymous access to the pinned inputs. While they remain private, supply local snapshots to the B command with <code>--model-dir</code> and <code>--data-dir</code>. Use fresh output directories outside the checkout. From its root, the first command retrains the audited SFT. The second independently retrains B from the pinned SFT weights and measured reward pair, using the effective config <code>fund_terms/training/rl/config/grpo_v6_b.yaml</code>. This B entry point runs locally on the training GPUs without Modal.</P>
+              <CodeBlock label="Commands to retrain SFT and RL B">{trainCommands}</CodeBlock>
+              <p className="mb-3 mt-6 text-sm text-muted-foreground">The following pinned Hub datasets are private rerun inputs. They are displayed as unlinked text and are never fetched by this page.</p>
+              <Table
+                caption="Input · pinned Hub dataset"
+                head={["Input", "Pinned Hub dataset"]}
+                rows={pinnedDatasets.map((d) => [d.label, <Priv key={d.name} name={d.name} rev={d.rev}>Private pinned input</Priv>])}
+                boldLast={false}
+                numeric={false}
+              />
+            </Appendix>
+
+            <Appendix title="Score all four checkpoints">
+              <P>The recorded evaluator used private Halo revision <code className="break-all">f4e5ff3ae38ef499157e1e4202659673ae4960ae</code>, one H100 PCIe 80 GB and vLLM 0.32.0. All runs disabled thinking and used temperature 0.6, top-p 0.95 and a 16,384-token output cap. The checkpoint and dataset identifiers here are private rerun inputs. From the evaluation checkout root, run in Bash with access to the snapshots.</P>
+              <CodeBlock label="Commands to score Base, SFT, RL A and RL B">{scoreCommands}</CodeBlock>
+              <div className="mt-4">
+                <P>Validation uses <code>validation.jsonl</code> from the audited SFT revision, <code>--seeds 0</code> and <code>--out runs/validation-v6-rl</code>. Both images use the prefix <code className="break-all">public.ecr.aws/whitecircle/halo@sha256:</code>. Training uses <code className="break-all">828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c</code>. Serving uses <code className="break-all">d52223b873a9e58f281591b1fb1f149d8fd5a75da2ed44ddb6cf18c729f930db</code>.</P>
+              </div>
+            </Appendix>
+
+            <Appendix title="Licenses and redistribution rights">
+              <p className="max-w-[68ch] font-serif text-lg leading-relaxed">The weights inherit OpenMDW 1.1. The Halo License covers Halo and Apache-2.0 covers our separate code. Public redistribution rights for fund-authored text and generated labels remain under review.</p>
+            </Appendix>
+          </Section>
+
+          <Section id="platforms" kicker="Attribution · partner use" title="Platforms used">
+            <p className="max-w-[68ch] font-serif text-lg leading-relaxed">The final draft’s measured platform and partner usage is preserved below, including credits, costs and unverified items.</p>
+            <Appendix title="Measured platform and partner use">
+              <Table caption="Platform · work and measured usage" head={["Platform", "Work and measured usage"]} rows={platformRows} boldLast={false} numeric={false} />
+            </Appendix>
           </Section>
         </article>
       </main>

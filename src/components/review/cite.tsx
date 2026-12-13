@@ -19,7 +19,7 @@ export function Doc({ children }: { children: ReactNode }) {
 export function Priv({ name, rev, children }: { name: string; rev: string; children: ReactNode }) {
   return (
     <span>
-      {children}: <code className="break-all text-xs">{name}@{rev.slice(0, 12)}</code>{" "}
+      {children}: <code className="break-all text-xs">{name}@{rev}</code>{" "}
       <span className="rounded-xs border border-destructive/50 px-1 text-[0.7rem] uppercase tracking-wider text-destructive">private</span>
     </span>
   );

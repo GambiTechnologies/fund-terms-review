@@ -1,16 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { cases, isFalseApproval, seedCounts } from "../lib/review-data";
+import { cases, combinedCounts, isFalseApproval, models, seedCounts, type Seed } from "../lib/review-data";
 
 describe("review data", () => {
   it("flags B's approval of the partial-distribution case as false", () => {
     const c = cases[3]!;
     expect(isFalseApproval(c.answers.b.verdict, c.reference)).toBe(true);
+    expect(c.baseVerdict).toBe("not_approvable");
   });
-  it("seed counts sum to the article totals for RL B and SFT", () => {
-    const sum = (m: "SFT" | "RL B", i: 0 | 1) => [0, 1, 2].reduce((s, k) => s + seedCounts[k as 0][m][i], 0);
-    expect(sum("RL B", 0)).toBe(355);
-    expect(sum("SFT", 0)).toBe(329);
-    expect(sum("RL B", 1)).toBe(208);
-    expect(sum("SFT", 1)).toBe(115);
+
+  it("keeps all four demo cases at seed 0 and the US pair on one source", () => {
+    expect(cases).toHaveLength(4);
+    expect(cases.every((c) => c.seed === 0)).toBe(true);
+    const [first, second] = cases;
+    expect(first!.id.split("-")[0]).toBe(second!.id.split("-")[0]);
+  });
+
+  it("sums each strict-test seed to the combined article totals", () => {
+    for (const model of models) {
+      for (const metric of [0, 1] as const) {
+        const sum = ([0, 1, 2] as Seed[]).reduce<number>((total, seed) => total + seedCounts[seed][model][metric], 0);
+        expect(combinedCounts[model][metric]).toBe(sum);
+      }
+    }
   });
 });
