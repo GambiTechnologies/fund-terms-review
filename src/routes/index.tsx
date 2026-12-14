@@ -9,6 +9,7 @@ import { Priv, Sources, Src } from "@/components/review/cite";
 import {
   modelAndSourceRows,
   modelComparisonRows,
+  models,
   pairedDifferenceRows,
   pinnedDatasets,
   platformRows,
@@ -208,7 +209,7 @@ function Index() {
               </div>
             </div>
             <P><span className="mt-5 block">No shared filings or families between splits. The test uses 150 cases per country, with 50 each for no issue, request an edit and ask for a missing fact. File and review dates from June 1, 2026 onward for the test only.</span></P>
-            <P>Validation selected the starting checkpoint; the later test compared fixed models. The separate RL sample is a training subset: 96 cases, 16 per country per decision, eight saved answers each = 768. Both arms use exactly the same answers.</P>
+            <P>We used validation to choose the starting model. We then compared four fixed models on later filings. For reinforcement learning (RL), we selected 96 training cases, 16 per country and decision. We included cases where White Circle could change the relative scores of two answers. Both RL versions trained on the same eight answers per case, 768 in total.</P>
             <P>No test examples were used to train these models. OpenRouter supplied generation and screening. Firecrawl supported source checks.</P>
           </Section>
 
@@ -226,7 +227,22 @@ function Index() {
             <p className="mt-4 max-w-[65ch] text-sm leading-relaxed">Halo ran all training on Modal, and NVIDIA Brev ran evaluation.</p>
             <P><span className="mt-4 block"><strong>SFT</strong> means supervised fine-tuning: training on labeled examples. <strong>RL</strong> means reinforcement learning: further training guided by scores. <strong>F1</strong> balances how completely issues were found against how precisely they were identified. Verdict macro-F1 gives each of the three decisions equal weight.</span></P>
             <P>We ran each test case three times. The 900 decisions come from the same 300 cases.</P>
-            <div className="overflow-x-auto">
+            <div className="border-y border-foreground md:hidden" aria-label="Later-dated test · three recorded runs per case">
+              {modelComparisonRows.map((row) => (
+                <div key={row[0]} data-testid={`mobile-model-${row[0]}`} className="border-b border-border p-4 last:border-b-0">
+                  <h3 className="font-serif text-xl">{row[0]}</h3>
+                  <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-3">
+                    {models.map((model, index) => (
+                      <div key={model}>
+                        <dt className="text-xs font-semibold text-muted-foreground">{model}</dt>
+                        <dd className={`mt-0.5 text-sm tabular-nums ${model === "RL B" ? "font-semibold text-primary" : ""}`}>{row[index + 1] ?? "Not available"}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+            <div className="hidden overflow-x-auto md:block">
               <div className="min-w-[44rem]">
                 <Table caption="Later-dated test · three recorded runs per case" head={["Metric", "Base", "SFT", "RL A", "RL B"]} rows={modelComparisonRows} />
               </div>
@@ -249,7 +265,7 @@ function Index() {
           </Section>
 
           <Section id="countries" title="Results by country and fund type">
-            <P>Brazil and the United States are always visible. Choose one measure, then expand a country to see its five fund categories and a category to see its anonymous filings.</P>
+            <P>Compared with Base, RL B gained 15.33 percentage points in accuracy in Brazil and 5.56 in the US. Compared with RL A, B got eight more decisions right in Brazil with no extra false approvals. In the US, it got seven more right but made six more false approvals.</P>
             <CountryResults />
             <p className="mt-4 max-w-[65ch] text-sm leading-relaxed">Small groups describe these filings only. Several examples may come from one filing. A filing is not necessarily a distinct fund.</p>
             <p className="mt-3 max-w-[65ch] text-sm leading-relaxed">Filing IDs are anonymous source identifiers. An optional family code, such as BR-F08, groups related filings when available; it is not a fund name. These results are fixed across the three runs and do not change with the seed controls. Subtotal and detail rows must not be added together.</p>

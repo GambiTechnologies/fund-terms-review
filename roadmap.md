@@ -1,7 +1,5 @@
 # Current tasks
 
-- [x] Replace the opening results with the three requested Base-to-RL B lifts and move data before detailed results.
-- [x] Add the default four-model comparison and hierarchical country, fund-category and filing results from local recorded data.
-- [x] Rebuild the sample draft as one instantly checked case at a time while preserving exact recorded answers.
-- [x] Preserve White Circle, sponsors, platforms, citations and technical identifiers in the requested page order.
-- [x] Test all calculations and action paths, keyboard use, phone and desktop layouts, and offline behavior.
+- [x] Show all four model scores in phone-specific grids for the main comparison and every country, category and filing row.
+- [x] Apply the requested country summary, validation/RL wording and neutral sample titles without changing recorded results.
+- [x] Verify every sample choice and country expansion at 360px, 390px and desktop, with no phone horizontal scrolling or external requests.

@@ -36,3 +36,4 @@ use the editor.
 - Fonts are system serif/sans stacks only. Why: the site makes no external network requests.
 - Reader decisions use button-based ARIA radios with arrow-key navigation, not input-backed radio widgets. Why: the development SSR serializer reports style mismatches for hidden radio inputs.
 - Country, fund-category and anonymous filing aggregates live in src/lib/review-data.ts and render through src/components/review/country-results.tsx. Why: one recorded source keeps every hierarchical total and metric consistent.
+- Main model and country results use labeled two-column definition-list grids below md and retain full-width tables at md and above. Why: all four scores stay visible on phones without horizontal scrolling.

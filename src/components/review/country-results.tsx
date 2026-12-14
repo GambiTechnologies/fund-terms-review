@@ -28,6 +28,56 @@ function ValueCells({ row, metric }: { row: CountryFundRow; metric: Metric }) {
   ));
 }
 
+function MobileValueGrid({ row, metric }: { row: CountryFundRow; metric: Metric }) {
+  return (
+    <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-border pt-3">
+      {models.map((model) => (
+        <div key={model}>
+          <dt className="text-xs font-semibold text-muted-foreground">{model}</dt>
+          <dd className="mt-0.5 text-sm font-semibold tabular-nums">{formatMetric(row.results[model], row, metric)}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function MobileResultRow({ row, label, countryName, level, metric, expanded, onToggle }: {
+  row: CountryFundRow;
+  label: string;
+  countryName: string;
+  level: 0 | 1 | 2;
+  metric: Metric;
+  expanded?: boolean;
+  onToggle?: () => void;
+}) {
+  const testId = `mobile-result-${row.country}-${row.filing || row.fundType || "total"}`;
+  const padding = level === 0 ? "" : level === 1 ? "pl-5" : "pl-9";
+  return (
+    <div data-testid={testId} className={`border-b border-border p-3 ${padding} ${level === 0 ? "bg-card" : level === 1 ? "bg-secondary/60" : ""}`}>
+      {onToggle ? (
+        <button
+          type="button"
+          aria-expanded={Boolean(expanded)}
+          aria-label={level === 0
+            ? `${expanded ? "Hide" : "Show"} fund categories for ${countryName}`
+            : `${expanded ? "Hide" : "Show"} filings for ${label} in ${countryName}`}
+          onClick={onToggle}
+          className="min-h-11 w-full text-left"
+        >
+          <span className="flex items-center gap-2 font-semibold"><span aria-hidden="true" className="w-4">{expanded ? "−" : "+"}</span>{label}</span>
+          <span className="mt-1 block pl-6 text-xs text-muted-foreground">Cases: {row.cases}</span>
+        </button>
+      ) : (
+        <div>
+          <p className="font-semibold">{label}{row.family ? <span className="ml-2 text-xs font-normal text-muted-foreground">Family {row.family}</span> : null}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Cases: {row.cases}</p>
+        </div>
+      )}
+      <MobileValueGrid row={row} metric={metric} />
+    </div>
+  );
+}
+
 export function CountryResults() {
   const search = routeApi.useSearch();
   const navigate = useNavigate({ from: "/" });
@@ -60,7 +110,35 @@ export function CountryResults() {
         ))}
       </div>
 
-      <div className="min-w-0 overflow-x-auto border-y border-foreground">
+      <div className="border-y border-foreground md:hidden">
+        <p className="border-b border-border p-3 text-sm">{metricLabel} across the same three recorded runs. Expand a country, then a fund category, to see its anonymous source filings.</p>
+        {(["BR", "US"] as const).map((country) => {
+          const total = countryFundRows.find((row) => row.country === country && !row.fundType)!;
+          const countryOpen = Boolean(openCountries[country]);
+          const countryName = country === "BR" ? "Brazil" : "United States";
+          const categories = countryFundRows.filter((row) => row.country === country && row.fundType && !row.filing);
+          return (
+            <Fragment key={country}>
+              <MobileResultRow row={total} label={countryName} countryName={countryName} level={0} metric={metric} expanded={countryOpen} onToggle={() => toggleCountry(country)} />
+              {countryOpen ? categories.map((category) => {
+                const categoryKey = `${country}-${category.fundType}`;
+                const categoryOpen = Boolean(openCategories[categoryKey]);
+                const filings = countryFundRows.filter((row) => row.country === country && row.fundType === category.fundType && row.filing);
+                return (
+                  <Fragment key={categoryKey}>
+                    <MobileResultRow row={category} label={category.fundType} countryName={countryName} level={1} metric={metric} expanded={categoryOpen} onToggle={() => toggleCategory(categoryKey)} />
+                    {categoryOpen ? filings.map((filing) => (
+                      <MobileResultRow key={filing.filing} row={filing} label={filing.filing} countryName={countryName} level={2} metric={metric} />
+                    )) : null}
+                  </Fragment>
+                );
+              }) : null}
+            </Fragment>
+          );
+        })}
+      </div>
+
+      <div className="hidden min-w-0 overflow-x-auto border-y border-foreground md:block">
         <table className="w-full min-w-[46rem] border-collapse text-sm">
           <caption className="p-3 text-left text-sm">
             {metricLabel} across the same three recorded runs. Expand a country, then a fund category, to see its anonymous source filings.

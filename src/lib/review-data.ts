@@ -36,7 +36,7 @@ export const cases: ReviewCase[] = [
   {
     id: "cc9dfccbdf4f57fe4a61bc0e6acd188a3052162684beee7007cd0fe9bf850b36-2",
     country: "US",
-    title: "Fee timing",
+    title: "Service fee",
     context: "US · Class A shares. Check whether both sentences can be true for the same purchase. Condensed case, seed 0.",
     prompt: "One sentence says the service fee starts the day an account opens. The next says it cannot start that day.",
     explanation: "The two sentences give incompatible start dates for the same service fee, so the reviewer should request a correction.",
@@ -59,7 +59,7 @@ export const cases: ReviewCase[] = [
   {
     id: "cc9dfccbdf4f57fe4a61bc0e6acd188a3052162684beee7007cd0fe9bf850b36-6",
     country: "US",
-    title: "Missing balance for a buyback offer",
+    title: "Share buyback offer",
     context: "US · Interval fund. A percentage depends on a dated condition. Condensed case, seed 0.",
     prompt: "The fund must offer to buy back at least 5% of shares. Its draft offers 5% if net assets were positive on October 15, 2026, and 4% otherwise. The filing does not give that day’s balance.",
     explanation: "The offer amount depends on the missing October 15 balance, so the reviewer needs that fact before deciding which percentage applies.",
@@ -82,9 +82,9 @@ export const cases: ReviewCase[] = [
   {
     id: "af9a04a81970336d3e302aecacceb15195660abb86242dd0435b32baa2755b5a-0",
     country: "BR",
-    title: "Unit value and conversion",
+    title: "Fund units",
     context: "Brazil · Artigos 13 e 14. The reviewer must distinguish two processes. Condensed case, seed 0.",
-    prompt: "One clause explains how to calculate the value of a unit. Another says the fund does not convert units when investors put money in or take money out. Valuing and converting units are separate processes.",
+    prompt: "One clause explains how to calculate the value of a unit. Another says the fund does not convert units when investors put money in or take money out.",
     explanation: "Valuing units and converting them are separate processes, so these clauses do not conflict.",
     clause: "O valor da cota é calculado conforme o Anexo da Classe. A Subclasse I não realiza conversão de cotas para aplicações e resgates.",
     clauseGloss: "The class annex determines the unit value. Subclass I does not convert units for subscriptions or redemptions.",
@@ -104,7 +104,7 @@ export const cases: ReviewCase[] = [
   {
     id: "b82d1a3ac17d52d77eaad1877c5cc401caf2c6b31868513dc26c6df6014f7b07-2",
     country: "BR",
-    title: "Conflicting offering clauses",
+    title: "Terms of the offering",
     context: "Brazil · Cláusulas 2.6 e 2.7 address the same offering. Condensed case, seed 0.",
     prompt: "One clause says the offering cannot go ahead if only some shares are sold. The next says it can.",
     explanation: "The draft both forbids and permits a partial offering, so the reviewer should request an edit that resolves the contradiction.",
