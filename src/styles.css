@@ -294,3 +294,238 @@
     }
   }
 }
+
+/* Styles scoped to the second study. */
+.gemma-study {
+  --gm-blue: #164db4;
+  --gm-line: #c6d4e3;
+  --gm-tint: #eff5fc;
+  max-width: 920px;
+  margin-inline: auto;
+  padding: 2rem 0 4rem;
+  border-top: 4px double currentColor;
+  font:
+    1.08rem/1.62 Lato,
+    "Segoe UI",
+    Arial,
+    sans-serif;
+  color: #142f4a;
+  scroll-margin-top: 1rem;
+}
+.gemma-study .gm-byline,
+.gemma-study nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  color: var(--gm-blue);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.gemma-study .gm-byline {
+  justify-content: space-between;
+  text-transform: uppercase;
+  letter-spacing: 0.085em;
+  font-size: 0.79rem;
+}
+.gemma-study #gemma-title {
+  margin: 1.5rem 0 1rem;
+  font-size: clamp(2.1rem, 5vw, 3.85rem);
+  font-weight: 800;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.gemma-study p {
+  max-width: 70ch;
+  margin: 0.9rem 0;
+}
+.gemma-study .gm-intro {
+  font-size: clamp(1.1rem, 2.2vw, 1.35rem);
+  line-height: 1.5;
+}
+.gemma-study .gm-team {
+  color: #465b73;
+  font-size: 0.91rem;
+}
+.gemma-study a,
+.gemma-study summary {
+  color: var(--gm-blue);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.21em;
+}
+.gemma-study a:hover,
+.gemma-study summary:hover {
+  color: #0b2861;
+}
+.gemma-study nav {
+  margin-bottom: 2rem;
+}
+.gemma-study section {
+  padding: 2rem 0 1.65rem;
+  border-top: 1px solid var(--gm-line);
+}
+.gemma-study h3 {
+  font-size: clamp(1.65rem, 4vw, 2.2rem);
+  letter-spacing: -0.035em;
+  line-height: 1.16;
+  margin: 0 0 1rem;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.gemma-study table {
+  border-collapse: collapse;
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.93rem;
+  line-height: 1.35;
+  margin: 1.7rem 0;
+}
+.gemma-study caption {
+  font-size: 0.79rem;
+  font-weight: 700;
+  text-align: left;
+  color: #465b73;
+  margin-bottom: 0.7rem;
+}
+.gemma-study th,
+.gemma-study td {
+  padding: 0.8rem 0.45rem;
+  border-bottom: 1px solid var(--gm-line);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  vertical-align: middle;
+}
+.gemma-study th:first-child {
+  width: 31%;
+  text-align: left;
+}
+.gemma-study thead th {
+  border-block: 1px solid currentColor;
+}
+.gemma-study tbody th {
+  font-weight: 400;
+}
+.gemma-study .gm-scores th:nth-child(2) {
+  width: 46%;
+}
+.gemma-study .gm-scores tbody tr:last-child > * {
+  color: #113b94;
+  font-weight: 700;
+  background: var(--gm-tint);
+}
+.gemma-study .gm-bar {
+  display: inline-block;
+  width: calc(100% - 5.1rem);
+  margin-right: 1rem;
+  vertical-align: middle;
+  height: 0.75rem;
+  background: #dfe8f3;
+}
+.gemma-study .gm-bar i {
+  display: block;
+  height: 100%;
+  background: #627eaa;
+}
+.gemma-study tr:last-child .gm-bar i {
+  background: var(--gm-blue);
+}
+.gemma-study details {
+  border-bottom: 1px solid var(--gm-line);
+  font-size: 0.97rem;
+}
+.gemma-study summary {
+  cursor: pointer;
+  padding: 0.85rem 0;
+  text-decoration: none;
+  display: list-item;
+}
+.gemma-study .gm-note,
+.gemma-study blockquote {
+  border-left: 3px solid var(--gm-blue);
+  margin: 1.5rem 0 0.5rem;
+  background: var(--gm-tint);
+  padding: 1rem 1.35rem;
+}
+.gemma-study blockquote {
+  font:
+    1.5rem/1.4 Georgia,
+    serif;
+}
+.gemma-study ol {
+  list-style: decimal;
+  padding-left: 1.8rem;
+  margin: 1.4rem 0;
+}
+.gemma-study li {
+  margin: 0.8rem 0;
+}
+.gemma-study li::marker,
+.gemma-study dt {
+  color: var(--gm-blue);
+  font-weight: 700;
+}
+.gemma-study code {
+  display: block;
+  font:
+    0.87rem/1.6 ui-monospace,
+    Menlo,
+    monospace;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.gemma-study pre {
+  margin: 1rem 0;
+  background: #142f4a;
+  padding: 1rem;
+  color: white;
+}
+.gemma-study dl {
+  margin: 1.4rem 0;
+}
+.gemma-study dl div {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: 3.8rem 1fr;
+  align-items: center;
+  padding: 0.7rem 0;
+  border-top: 1px solid var(--gm-line);
+}
+.gemma-study dd {
+  margin: 0;
+}
+.gemma-study dt {
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .gemma-study {
+    font-size: 1rem;
+  }
+  .gemma-study .gm-bar {
+    display: none;
+  }
+  .gemma-study .gm-scores th:nth-child(2) {
+    width: 25%;
+  }
+  .gemma-study .gm-scores th:first-child {
+    width: 43%;
+  }
+  .gemma-study .gm-scores {
+    font-size: 0.85rem;
+  }
+  .gemma-study table {
+    font-size: 0.74rem;
+    overflow-wrap: anywhere;
+  }
+  .gemma-study th,
+  .gemma-study td {
+    padding: 0.65rem 0.13rem;
+  }
+  .gemma-study thead th {
+    font-size: 0.72rem;
+  }
+  .gemma-study blockquote {
+    font-size: 1.2rem;
+  }
+}

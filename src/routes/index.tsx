@@ -3,6 +3,7 @@ import { z } from "zod";
 import { useEffect, type ReactNode } from "react";
 import { sponsors } from "@/lib/sponsor-data";
 import { Demo } from "@/components/review/demo";
+import { GemmaStudy } from "@/components/review/gemma";
 import { CountryResults } from "@/components/review/country-results";
 import { WhiteCircleReplay } from "@/components/review/white-circle";
 import { SeedExplorer } from "@/components/review/charts";
@@ -236,6 +237,12 @@ function Index() {
             <div className="mb-3 text-[13px] font-bold text-muted-foreground md:text-sm">
               Gambi Technologies &nbsp; / &nbsp; White Circle Halo Competition
             </div>
+            <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+              Two studies · NVIDIA Nemotron below ·{" "}
+              <a className="font-bold text-primary underline underline-offset-4" href="#gemma">
+                Read the Gemma study on Brazilian fund requests
+              </a>
+            </p>
             <h1
               id="opening-h"
               className="text-balance text-[clamp(30px,4vw,58px)] font-extrabold leading-[1.08] tracking-[-.039em]"
@@ -1314,6 +1321,7 @@ function Index() {
             </Details>
           </Section>
         </article>
+        <GemmaStudy />
       </main>
       <footer className="border-t-4 border-double border-foreground">
         <div className="mx-auto max-w-6xl space-y-2 px-4 py-6 text-xs text-muted-foreground">
@@ -1323,6 +1331,9 @@ function Index() {
           <p>Team lead: @mlemes · Team member: @yankaled</p>
           <p>
             NVIDIA Nemotron post-training · Track ID: <code>ft-nemotron</code>
+          </p>
+          <p>
+            Google Gemma post-training · Track ID: <code>ft-gemma</code>
           </p>
           <p>This report shows recorded model outputs. A person must check every decision.</p>
         </div>

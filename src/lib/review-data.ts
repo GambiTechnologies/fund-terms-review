@@ -589,3 +589,75 @@ export const platformUsage = {
 export function isFalseApproval(model: Verdict, reference: Verdict) {
   return model === "approvable" && reference !== "approvable";
 }
+
+// Separate Gemma development study, unrelated to the Nemotron test cases above.
+export const gemmaReview = {
+  model: "https://huggingface.co/yankaled/halo-gemma-fund-review",
+  data: "https://huggingface.co/datasets/yankaled/halo-gemma-fund-review",
+  code: "https://github.com/mlemes/halo/tree/ft-gemma-fund-review",
+  scores: [
+    {
+      name: "Base Gemma",
+      seeds: [21, 21, 24],
+      accuracy: "22.00",
+      f1: "16.93",
+      cleanCorrect: "0.00",
+      wrong: "46.00",
+      both: "0.67",
+      grounded: "0.00",
+      greedy: 17,
+    },
+    {
+      name: "Supervised (SFT)",
+      seeds: [42, 45, 42],
+      accuracy: "43.00",
+      f1: "40.81",
+      cleanCorrect: "43.00",
+      wrong: "12.67",
+      both: "17.67",
+      grounded: "9.33",
+      greedy: 53,
+    },
+    {
+      name: "RL without White Circle",
+      seeds: [46, 45, 39],
+      accuracy: "43.33",
+      f1: "41.89",
+      cleanCorrect: "43.00",
+      wrong: "17.33",
+      both: "16.00",
+      grounded: "8.00",
+      greedy: 43,
+    },
+    {
+      name: "RL with White Circle",
+      seeds: [46, 52, 43],
+      accuracy: "47.00",
+      f1: "45.72",
+      cleanCorrect: "46.33",
+      wrong: "15.33",
+      both: "14.00",
+      grounded: "7.33",
+      greedy: 46,
+    },
+  ],
+  example: {
+    id: "L016",
+    question:
+      "No investors attended the annual meeting. Can the operations team record automatic approval of the audited statements?",
+    steps: [
+      ["Search the filing", "BUSCAR F automaticamente instalada cotistas comparecerem"],
+      ["Open the fourth result", "LER F4"],
+      [
+        "Search the rules",
+        "BUSCAR R automaticamente instalada qualquer numero numero presentes cotistas",
+      ],
+      ["Open the fourth result", "LER R4"],
+    ],
+    answer: "PROCEED",
+    explanation:
+      "As demonstrações auditadas ficaram disponíveis em 20/03/2026, dentro do prazo de 120 dias, e o relatório não tem opinião modificada. A assembleia não se instalou por falta de comparecimento; portanto, as demonstrações podem ser automaticamente aprovadas.",
+  },
+  reproduce:
+    "python gemma_review/run.py evaluate --model hybrid2\npython gemma_review/run.py train",
+} as const;
