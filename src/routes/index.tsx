@@ -491,8 +491,10 @@ function Index() {
             </div>
             <p className="mt-6 max-w-[96ch] border-y py-4">
               <strong>White Circle flagged 157 of 768 answers and lowered 88 scores.</strong> A flag
-              could only reduce a positive score. To see what the model learned, we tested it on
-              later filings.
+              could only reduce a positive score.{" "}
+              <a className="font-bold text-primary underline" href="#white-circle-results">
+                Compare the two models on later filings ↓
+              </a>
             </p>
             <Details
               id="replay"
@@ -657,18 +659,54 @@ function Index() {
                 </p>
               </div>
             </div>
-            <div className="mb-6 border-l-4 border-primary pl-4">
-              <h3 className="mb-1 text-xl font-bold">Did White Circle help?</h3>
-              <p className="max-w-[86ch]">
-                On the strict out-of-time test, B made <strong>15 more correct decisions</strong>{" "}
-                than A out of 900, with six more false approvals. That suggests a possible gain in
-                accuracy. The direct comparison fell short of the 5% threshold after adjustment (p ={" "}
-                {whiteCircleTests[0][2]}).{" "}
-                <a className="font-bold text-primary underline" href="#hypothesis-tests">
-                  See the p-values
-                </a>
+            <section
+              id="white-circle-results"
+              aria-labelledby="white-circle-heading"
+              className="mb-6 scroll-mt-24 rounded-xl bg-secondary p-5 md:p-8"
+            >
+              <h3
+                id="white-circle-heading"
+                className="max-w-[40ch] text-2xl font-bold tracking-tight md:text-3xl"
+              >
+                The White Circle model scored higher on both measures in all three test runs
+              </h3>
+              <p className="mt-3 max-w-[82ch]">
+                We started both models from the same supervised checkpoint and trained them on the
+                same 768 answers for 12 steps. Only RL B used White Circle’s scoring checks. We then
+                tested both models on the same 300 later cases with three random seeds.
               </p>
-            </div>
+              <div className="my-5 grid gap-4 md:grid-cols-2 md:gap-8">
+                <div className="border-t border-primary/40 pt-3">
+                  <h4 className="text-xl font-bold">15 more correct decisions</h4>
+                  <p className="mt-1">
+                    Accuracy rose by 1.67 percentage points. B got 10 more decisions right in the
+                    first run, one more in the second and four more in the third.
+                  </p>
+                </div>
+                <div className="border-t border-primary/40 pt-3">
+                  <h4 className="text-xl font-bold">8 more issues matched</h4>
+                  <p className="mt-1">
+                    B matched 95 of 846 expected issues, up from 87 for A. The overall score for
+                    finding issues (F1) rose by 1.55 percentage points.
+                  </p>
+                </div>
+              </div>
+              <p className="max-w-[82ch]">
+                <strong>The trade-off.</strong> B also approved six more drafts that needed action
+                across the three runs (208 vs 202).
+              </p>
+              <p className="mt-4 max-w-[82ch]">
+                <strong>How strong is the evidence?</strong> We paired answers to the same case and
+                kept each fund family together so repeated answers wouldn’t count as independent
+                evidence. Both gains had raw p-values below 0.05. After adjusting for all three
+                comparisons, both were {whiteCircleTests[0][2]}, above our 0.05 threshold. We
+                trained each model once, so we don’t know how reliably the gains would repeat.
+              </p>
+              <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-bold text-primary underline">
+                <a href="#hypothesis-tests">See the paired tests and p-values</a>
+                <a href="#seed-results">See the 95% confidence intervals</a>
+              </div>
+            </section>
             <p className="mb-6 max-w-[98ch] text-[15px] text-muted-foreground">
               <b>Why the finding score needs context.</b> Always listing zero issues scores 33.33%
               overall and 0% on drafts with issues. On those drafts, SFT scored slightly higher than
@@ -1052,11 +1090,9 @@ function Index() {
                 White Circle on the strict out-of-time test
               </h3>
               <P>
-                Against the supervised model, the adjusted accuracy p-value fell from{" "}
-                <strong>{ootTests[1][2]} for A</strong> to <strong>{ootTests[2][2]} for B</strong>.
-                B showed stronger evidence of an improvement over supervised training. Neither
-                cleared the 5% threshold. To assess White Circle itself, we compared B directly with
-                A.
+                We compared B directly with A to measure the difference associated with White
+                Circle. We matched each answer by case and random seed, then tested all 16,777,216
+                ways of swapping the models’ scores across the 24 fund families.
               </P>
               <Table
                 caption="Follow-up test · B with White Circle vs A without it"
@@ -1065,10 +1101,10 @@ function Index() {
                 boldLast={false}
               />
               <p className="my-4 max-w-[78ch]">
-                B gained 1.67 percentage points in accuracy and 1.55 points in finding F1 over A.
-                Both raw p-values were below 0.05. After accounting for the three follow-up tests,
-                neither was below 0.05. This is encouraging evidence from one training run per arm.
-                A repeat with new training runs and fresh filings would tell us more.
+                Against the supervised model, the adjusted accuracy p-value fell from{" "}
+                <strong>{ootTests[1][2]} for A</strong> to <strong>{ootTests[2][2]} for B</strong>.
+                That drop alone cannot tell us whether B improved on A. The direct comparison above
+                tests that question.
               </p>
               <h3 className="mb-2 text-xl font-bold">How to read the tests</h3>
               <P>
