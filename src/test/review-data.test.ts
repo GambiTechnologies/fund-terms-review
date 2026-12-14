@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cases, combinedCounts, isFalseApproval, models, seedCounts, type Seed } from "../lib/review-data";
+import { cases, combinedCounts, isFalseApproval, models, seedCounts, whiteCircleExamples, type Seed } from "../lib/review-data";
 
 describe("review data", () => {
   it("flags B's approval of the partial-distribution case as false", () => {
@@ -22,5 +22,14 @@ describe("review data", () => {
         expect(combinedCounts[model][metric]).toBe(sum);
       }
     }
+  });
+
+  it("keeps the three saved White Circle examples and their before/after scores", () => {
+    expect(whiteCircleExamples.map((example) => [example.off, example.on])).toEqual([
+      ["0.20", "0.00"],
+      ["0.20", "0.00"],
+      ["0.60", "0.40"],
+    ]);
+    expect(whiteCircleExamples[2]?.alternative).toEqual({ off: "0.60", on: "0.60" });
   });
 });

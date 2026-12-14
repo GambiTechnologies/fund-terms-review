@@ -31,5 +31,6 @@ use the editor.
 
 ## Project rules
 - Article data and recorded model outputs live in src/lib/review-data.ts; components read only from there. Why: the site must show exact recorded data, never generated predictions.
+- The White Circle training-score replay lives in src/components/review/white-circle.tsx, separate from the held-out case demo. Why: saved training evidence must not be confused with test predictions.
 - Repository-local references render as plain citations (Doc), private HF artifacts as unlinked names (Priv), public web sources as links (Src). Why: no broken internal links, nothing private fetched.
 - Fonts are system serif/sans stacks only. Why: the site makes no external network requests.

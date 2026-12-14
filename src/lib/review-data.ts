@@ -115,6 +115,49 @@ export const cases: ReviewCase[] = [
   },
 ];
 
+export interface WhiteCircleExample {
+  id: string;
+  title: string;
+  country: string;
+  summary: string;
+  explanation: string;
+  off: string;
+  on: string;
+  alternative?: { off: string; on: string };
+}
+
+/** Author-supplied paraphrases and saved training scores; never live model output. */
+export const whiteCircleExamples: WhiteCircleExample[] = [
+  {
+    id: "bad-math",
+    title: "Bad math",
+    country: "US",
+    summary: "The answer got the decision right but claimed a 1% fee exceeded a 2% limit. 1% is below 2%.",
+    explanation: "The decision was right, but the math was wrong. White Circle removed the credit.",
+    off: "0.20",
+    on: "0.00",
+  },
+  {
+    id: "already-answered",
+    title: "Already answered",
+    country: "Brazil · translated",
+    summary: "The model asked if payments could start in month 13. The draft already said they could, if funds were available.",
+    explanation: "The question repeated the rule instead of checking whether the fund had enough money, so White Circle removed the credit.",
+    off: "0.20",
+    on: "0.00",
+  },
+  {
+    id: "invented-conflict",
+    title: "An invented conflict",
+    country: "US",
+    summary: "Two answers both caught a 30% offer above a 25% limit. One also claimed that a bank’s accounting work contradicted a deadline. Those facts can both be true.",
+    explanation: "The accounting work and deadline can coexist. White Circle deducted points for the unsupported conflict; the alternative asked for the dates and kept its score.",
+    off: "0.60",
+    on: "0.40",
+    alternative: { off: "0.60", on: "0.60" },
+  },
+];
+
 export const tradeoff = {
   sftCorrectApprovals: 86,
   bCorrectApprovals: 146,
