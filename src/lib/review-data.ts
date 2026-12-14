@@ -251,10 +251,51 @@ export const combinedCounts: Record<Model, readonly [number, number]> = {
   "RL B": [355, 208],
 };
 
+/** Date ranges from filed_on in the three audited files. */
+export const filingWindows = [
+  ["Training", "Feb 21, 2014 – May 27, 2026"],
+  ["Validation", "Apr 10, 2019 – May 7, 2026"],
+  ["Out-of-time test", "Jun 2 – Nov 20, 2026"],
+] as const;
+
+// One-sided, paired by case and seed, swapping whole fund families.
+// Each row reports the raw p-value followed by the Holm-adjusted value.
+export const ootTests = [
+  ["Accuracy · SFT vs Base", "0.0040", "0.0121"],
+  ["Accuracy · A vs SFT", "0.2607", "0.2607"],
+  ["Accuracy · B vs SFT", "0.0572", "0.1143"],
+  ["Finding F1 · SFT vs Base", "4.77e-7", "3.34e-6"],
+  ["Finding F1 · A vs SFT", "0.000126", "0.000505"],
+  ["Finding F1 · B vs SFT", "5.01e-6", "2.50e-5"],
+  ["False approvals · SFT vs Base", "2.38e-7", "2.15e-6"],
+  ["False approvals · A vs SFT", "4.77e-7", "3.34e-6"],
+  ["False approvals · B vs SFT", "2.38e-7", "2.15e-6"],
+] as const;
+
+export const validationTests = [
+  ["Accuracy · SFT vs Base", "0.0134", "0.0537"],
+  ["Accuracy · A vs SFT", "0.2539", "0.2539"],
+  ["Accuracy · B vs SFT", "0.0371", "0.0742"],
+  ["Finding F1 · SFT vs Base", "3.81e-6", "3.43e-5"],
+  ["Finding F1 · A vs SFT", "0.0164", "0.0537"],
+  ["Finding F1 · B vs SFT", "0.0051", "0.0256"],
+  ["False approvals · SFT vs Base", "6.10e-5", "0.000488"],
+  ["False approvals · A vs SFT", "0.000244", "0.0017"],
+  ["False approvals · B vs SFT", "0.000244", "0.0017"],
+] as const;
+
+// Separate exploratory B vs A follow-up on the same 3,600 saved scores.
+// Use paired(models["v6-b"], models["v6-a"], family, seeds) in the published calculation.
+export const whiteCircleTests = [
+  ["Accuracy", "0.0226", "0.0677"],
+  ["Finding F1", "0.0321", "0.0677"],
+  ["False approvals", "0.1279", "0.1279"],
+] as const;
+
 export const testChecks = [
   {
     title: "Separate the filings",
-    text: "We kept entire fund families together. No filing, family, template or exact prompt appeared in more than one of the training, validation and test sets.",
+    text: "We checked for data leakage across training, validation and testing. We found zero shared filings, fund families, templates or exact prompts.",
   },
   {
     title: "Fix the test in advance",

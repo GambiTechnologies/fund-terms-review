@@ -10,6 +10,10 @@ import { Sources, Src } from "@/components/review/cite";
 import {
   auditChecks,
   combinedCounts,
+  filingWindows,
+  ootTests,
+  validationTests,
+  whiteCircleTests,
   modelAndSourceRows,
   modelComparisonRows,
   questionReviewRows,
@@ -307,6 +311,7 @@ function Index() {
             >
               <div>
                 <strong>RL B vs. original</strong>
+                <span>Strict out-of-time test (OOT)</span>
                 <span>Percentage point change</span>
               </div>
               <div>
@@ -340,7 +345,7 @@ function Index() {
                 Every draft still needs human review.
               </p>
               <div className="flex flex-wrap gap-x-5 gap-y-2">
-                <a href="#validity">How we checked the results ↓</a>
+                <a href="#validity">How we kept the test separate ↓</a>
                 <a href="#models">See all four models ↓</a>
               </div>
             </div>
@@ -513,7 +518,7 @@ function Index() {
           </Section>
           <Section
             id="models"
-            label="Test on later filings"
+            label="Strict out-of-time test (OOT)"
             title="How often did each model get it right?"
           >
             <p className="max-w-[86ch] text-lg">
@@ -531,9 +536,33 @@ function Index() {
             <div id="validity" className="mt-6 border-t-2 border-primary pt-4">
               <h3 className="text-2xl font-bold tracking-tight">How we kept the comparison fair</h3>
               <p className="mt-2 max-w-[86ch]">
-                We tested on 30 later filings from 24 fund families. Both the filing and review
-                dates were on or after June 1, 2026. Brazil and the US each contributed 50 clean
-                drafts, 50 needing an edit and 50 missing a fact.
+                <strong>Out-of-time means we tested only on newer filings.</strong> Training and
+                validation ended with May 2026 filings. We required both the filing date and the
+                review date to be June 1, 2026 or later. All 300 test cases passed this check. None
+                entered our training or validation data.
+              </p>
+              <ol
+                className="my-4 grid gap-2 text-sm sm:grid-cols-3 sm:gap-5"
+                aria-label="Filing dates by split"
+              >
+                {filingWindows.map(([split, dates], i) => (
+                  <li
+                    key={split}
+                    className={
+                      i === 2
+                        ? "border-l-4 border-primary bg-primary/5 py-2 pl-3"
+                        : "border-l-4 border-border py-2 pl-3"
+                    }
+                  >
+                    <strong className="block">{split}</strong>
+                    <span className="tabular-nums">{dates}</span>
+                  </li>
+                ))}
+              </ol>
+              <p className="max-w-[86ch] text-[15px]">
+                The test covers 30 filings from 24 fund families. Brazil and the US each contributed
+                50 clean drafts, 50 needing an edit and 50 missing a fact. New filings can reuse
+                older wording that the base model may have seen.
               </p>
               <ol className="my-5 grid gap-4 md:grid-cols-3 md:gap-7">
                 {testChecks.map(({ title, text }, index) => (
@@ -549,6 +578,14 @@ function Index() {
                 ))}
               </ol>
               <Details id="audit-checks" title="See the checks behind the numbers">
+                <P>
+                  We chose June 1 because{" "}
+                  <Src href="https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16">
+                    NVIDIA reports a May 2026 post-training cutoff
+                  </Src>
+                  . We checked the dates on every filing. Earlier experiments used some of the same
+                  sources. We kept all test cases out of the submitted models’ training.
+                </P>
                 <dl className="grid gap-5 md:grid-cols-2 md:gap-x-9">
                   {auditChecks.map(([question, answer]) => (
                     <div key={question}>
@@ -609,10 +646,7 @@ function Index() {
                   Supervised training added 68 correct decisions. RL A added 11 more and RL B added
                   26 more, each compared with the supervised model. We chose B after seeing the
                   results. The smaller gains over supervised training could reflect which fund
-                  families we tested.{" "}
-                  <a className="font-bold text-primary underline" href="#seed-results">
-                    See the uncertainty estimates
-                  </a>
+                  families we tested.
                 </p>
               </div>
               <div>
@@ -622,6 +656,18 @@ function Index() {
                   expected issues. We have not used the model for live filings.
                 </p>
               </div>
+            </div>
+            <div className="mb-6 border-l-4 border-primary pl-4">
+              <h3 className="mb-1 text-xl font-bold">Did White Circle help?</h3>
+              <p className="max-w-[86ch]">
+                On the strict out-of-time test, B made <strong>15 more correct decisions</strong>{" "}
+                than A out of 900, with six more false approvals. That suggests a possible gain in
+                accuracy. The direct comparison fell short of the 5% threshold after adjustment (p ={" "}
+                {whiteCircleTests[0][2]}).{" "}
+                <a className="font-bold text-primary underline" href="#hypothesis-tests">
+                  See the p-values
+                </a>
+              </p>
             </div>
             <p className="mb-6 max-w-[98ch] text-[15px] text-muted-foreground">
               <b>Why the finding score needs context.</b> Always listing zero issues scores 33.33%
@@ -822,7 +868,7 @@ function Index() {
             </Details>
 
             <a className="mt-4 inline-block font-bold text-primary underline" href="#seed-results">
-              Statistical tests and uncertainty
+              Score differences and confidence intervals
             </a>
           </Section>
           <Section id="sponsors" label="White Circle Halo Competition" title="Platforms used">
@@ -998,6 +1044,83 @@ function Index() {
               </p>
             </Details>
 
+            <Details
+              id="hypothesis-tests"
+              title="Did the differences hold up? P-values and comparisons"
+            >
+              <h3 className="mb-2 text-xl font-bold">
+                White Circle on the strict out-of-time test
+              </h3>
+              <P>
+                Against the supervised model, the adjusted accuracy p-value fell from{" "}
+                <strong>{ootTests[1][2]} for A</strong> to <strong>{ootTests[2][2]} for B</strong>.
+                B showed stronger evidence of an improvement over supervised training. Neither
+                cleared the 5% threshold. To assess White Circle itself, we compared B directly with
+                A.
+              </P>
+              <Table
+                caption="Follow-up test · B with White Circle vs A without it"
+                head={["Measure", "Raw p", "Adjusted p"]}
+                rows={whiteCircleTests}
+                boldLast={false}
+              />
+              <p className="my-4 max-w-[78ch]">
+                B gained 1.67 percentage points in accuracy and 1.55 points in finding F1 over A.
+                Both raw p-values were below 0.05. After accounting for the three follow-up tests,
+                neither was below 0.05. This is encouraging evidence from one training run per arm.
+                A repeat with new training runs and fresh filings would tell us more.
+              </p>
+              <h3 className="mb-2 text-xl font-bold">How to read the tests</h3>
+              <P>
+                Each one-sided test asks whether the first model scored higher than its reference.
+                The null hypothesis is that it scored the same or lower. A small p-value for
+                <strong> false approvals means more errors</strong>. We use 0.05 as the threshold
+                and report raw values alongside Holm adjustments for multiple comparisons.
+              </P>
+              <Table
+                caption="Strict out-of-time test · 300 cases, three seeds"
+                head={["Comparison", "Raw p", "Adjusted p"]}
+                rows={ootTests}
+                boldLast={false}
+              />
+              <p className="my-4 max-w-[78ch]">
+                The finding score improved over supervised training for both RL versions. They also
+                made more false approvals. The separate validation results below do not count toward
+                the out-of-time scores.
+              </p>
+              <Details
+                id="validation-tests"
+                title="Validation p-values · 300 separate cases, one seed"
+              >
+                <Table
+                  caption="Validation only"
+                  head={["Comparison", "Raw p", "Adjusted p"]}
+                  rows={validationTests}
+                  boldLast={false}
+                />
+              </Details>
+              <p className="mt-4 max-w-[82ch] text-[15px] leading-relaxed">
+                We chose these tests after seeing the results, so they are exploratory. We paired
+                the same case and seed across models. We swapped the model labels for whole fund
+                families, counting every possible swap, including ties. This assumes independent
+                families and interchangeable model labels under equal performance. We adjusted the
+                nine original tests separately for each dataset and the three B versus A tests as a
+                separate follow-up. Values such as 4.77e-7 mean 0.000000477.
+              </p>
+              <p className="mt-3 max-w-[82ch] text-[15px] leading-relaxed">
+                To reproduce the direct comparison, use the out-of-time scores in the exact
+                calculation below. Replace the list of model pairs with{" "}
+                <code className="break-all">[("v6-b", "v6-a")]</code> and keep all three seeds.
+              </p>
+              <Sources>
+                <Src href="https://github.com/mlemes/halo/blob/7652a13e0ceba4a6354acec14bfdf83d4e10b11e/fund_terms/results/strict-oot-v6.md#one-sided-tests">
+                  Out-of-time results
+                </Src>{" "}
+                <Src href="https://github.com/mlemes/halo/blob/7652a13e0ceba4a6354acec14bfdf83d4e10b11e/fund_terms/results/validation-v6-rl.md#exact-calculation">
+                  Exact test calculation
+                </Src>
+              </Sources>
+            </Details>
             <Details id="seed-results" title="Scores and uncertainty">
               <Table
                 caption="Paired differences across the same cases"
@@ -1013,15 +1136,13 @@ function Index() {
               <P>
                 <span className="mt-4 block">
                   Intervals resample all 24 fund families 1,000 times with seed 1234, keeping each
-                  family’s cases and seeds together. We trained each arm once. Neither arm’s
-                  accuracy gain over SFT reached the 5% threshold in exploratory one-sided family
-                  tests (Holm-adjusted p = 0.2607 for A and 0.1143 for B). Both arms exceeded our
-                  proposed one-percentage-point tolerance for extra approvals on required
-                  rejections.{" "}
-                  <strong>
-                    The B-minus-A interval is exploratory after selection, unadjusted and outside
-                    the nine-test Holm family.
-                  </strong>
+                  family’s cases and seeds together. We trained each arm once. Both arms exceeded
+                  our proposed one-percentage-point tolerance for extra approvals on required
+                  rejections. The 95% intervals describe each comparison separately. The{" "}
+                  <a className="font-bold text-primary underline" href="#hypothesis-tests">
+                    p-value tables
+                  </a>{" "}
+                  also account for testing several measures.
                 </span>
               </P>
               <p className="my-4 max-w-[65ch] text-sm">
