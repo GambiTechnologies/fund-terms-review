@@ -137,7 +137,10 @@ export function ArtifactPins() {
       <h2 id="pins-heading" className="font-serif text-2xl">
         Frozen identifiers and revisions
       </h2>
-      <p className="mt-3 text-sm">Private rerun inputs are unlinked and never fetched here.</p>
+      <p className="mt-3 text-sm">
+        Exact revisions used in the experiment. This page does not download model weights or
+        datasets.
+      </p>
       <div className="mt-4 space-y-4">
         {pinnedDatasets.map((dataset) => (
           <div key={dataset.name} className="border-t border-border pt-3">
@@ -145,7 +148,6 @@ export function ArtifactPins() {
             <p className="mt-1 break-all font-mono text-xs leading-relaxed">
               {dataset.name}@{dataset.rev}
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">Private</p>
           </div>
         ))}
         {checkpoints.map(([label, name, revision]) => (
@@ -155,7 +157,7 @@ export function ArtifactPins() {
               {name}@{revision}
             </p>
             <p className="mt-1 text-xs text-muted-foreground">
-              {label === "base" ? "Upstream Base checkpoint" : "Private"}
+              {label === "base" ? "Upstream Base checkpoint" : "Trained checkpoint"}
             </p>
           </div>
         ))}

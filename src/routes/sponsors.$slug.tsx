@@ -114,21 +114,12 @@ function SponsorPage() {
               ))}
             </ul>
             <p className="mt-5 text-xs text-muted-foreground">
-              Implementation and results · team access required during private review
+              Implementation and results · paths in the report or Halo source tree
             </p>
             <ul className="mt-2 space-y-2">
               {sponsor.paths.map((path) => (
                 <li key={path} className="break-all font-mono text-xs leading-relaxed">
-                  <a
-                    className="underline underline-offset-4"
-                    href={
-                      path.startsWith("src/")
-                        ? `https://github.com/GambiTechnologies/fund-terms-review/blob/main/${path}`
-                        : `https://github.com/mlemes/halo-private/blob/29bcf5db21b63142d97057193549ed7bd458f322/${path}`
-                    }
-                  >
-                    {path}
-                  </a>
+                  <code>{path}</code>
                 </li>
               ))}
             </ul>
@@ -153,7 +144,7 @@ function SponsorPage() {
       <footer className="border-t border-foreground">
         <div className="mx-auto max-w-6xl space-y-2 px-4 py-6 text-xs text-muted-foreground">
           <p>Gambi Technologies · White Circle Halo Competition</p>
-          <p>Private, unpublished report · recorded evidence only.</p>
+          <p>Gambi Technologies · White Circle Halo Competition · Recorded results</p>
         </div>
       </footer>
     </div>

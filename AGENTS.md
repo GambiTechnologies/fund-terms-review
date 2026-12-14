@@ -32,7 +32,7 @@ use the editor.
 ## Project rules
 - Article data and recorded model outputs live in src/lib/review-data.ts; components read only from there. Why: the site must show exact recorded data, never generated predictions.
 - The White Circle training-score replay lives in src/components/review/white-circle.tsx, separate from the held-out case demo. Why: saved training evidence must not be confused with test predictions.
-- Sponsor pages link to the reviewed GitHub code and label private access. Other repository references render as plain citations (Doc), private HF artifacts as unlinked names (Priv), public web sources as links (Src). Why: no broken internal links, nothing private fetched.
+- Sponsor pages cite source paths. The report lists exact Hub revisions without fetching files and links public sources directly.
 - Fonts are system serif/sans stacks only. Why: the site makes no external network requests.
 - The guided examples reveal all four recorded decisions immediately. Use buttons labeled by the case titles to switch examples.
 - Country, fund-category and anonymous filing aggregates live in src/lib/review-data.ts and render through src/components/review/country-results.tsx. Why: one recorded source keeps every hierarchical total and metric consistent.

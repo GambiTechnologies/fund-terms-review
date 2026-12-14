@@ -403,14 +403,12 @@ export const sponsors: Sponsor[] = [
     role: "Versioned datasets and checkpoints",
     summary:
       "We pinned the supervised data, measured reinforcement learning answers and later-dated test to exact Hub revisions. The data records let both training runs reuse identical answers and let all four models face the same test.",
-    result: "Versioned private data and checkpoint pins.",
+    result: "Versioned datasets and model checkpoints.",
     paragraphs: [
       "We used the Hub for three trained checkpoints, three final datasets and one upstream source release. No Hugging Face compute charge is claimed for these runs. Brev ran the evaluations.",
       "The SFT split contains 3,486 training rows and 300 validation cases. The RL dataset contains 96 cases with eight answers each. The separate test contains 300 cases. Both RL A and B started from the same supervised model. The final RL data moved to gambitech with all 15 files and the revision unchanged.",
     ],
-    limits: [
-      "Private identifiers below are plain text, not links. This page does not fetch artifacts. No Hugging Face compute charge is claimed.",
-    ],
+    limits: ["We used the Hub for storage. No Hugging Face compute charge is claimed."],
     paths: ["fund_terms/REPRODUCE.md", "fund_terms/training/rl/retrain_b.py"],
     evidence: [{ label: "Pinned reproduction inputs", hash: "training-details" }],
     related: ["modal", "nvidia"],

@@ -6,7 +6,7 @@ import { Demo } from "@/components/review/demo";
 import { CountryResults } from "@/components/review/country-results";
 import { WhiteCircleReplay } from "@/components/review/white-circle";
 import { SeedExplorer } from "@/components/review/charts";
-import { Priv, Sources, Src } from "@/components/review/cite";
+import { Sources, Src } from "@/components/review/cite";
 import {
   modelAndSourceRows,
   modelComparisonRows,
@@ -41,7 +41,7 @@ export const Route = createFileRoute("/")({
       {
         property: "og:description",
         content:
-          "A private report explaining the review task, three recorded examples and the measured model results.",
+          "A report explaining the review task, three recorded examples and the measured model results.",
       },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
@@ -811,8 +811,8 @@ function Index() {
           </Section>
           <Section id="details" title="How to reproduce the results">
             <p className="mb-5 max-w-[65ch] text-sm leading-relaxed">
-              The test design, uncertainty, exact sources, private revision IDs and commands are
-              grouped here.
+              The test design, uncertainty, exact sources, revision IDs and commands are grouped
+              here.
             </p>
 
             <Details id="data-details" title="How we built the test">
@@ -1016,12 +1016,12 @@ function Index() {
               </Sources>
               <P>
                 Use Halo and whitehalo 1.3.0 at submission checkout{" "}
-                <code className="break-all">29bcf5db21b63142d97057193549ed7bd458f322</code>. These
-                release commands assume anonymous access to the pinned inputs. While they remain
-                private, supply local snapshots to the B command with <code>--model-dir</code> and{" "}
-                <code>--data-dir</code>. Use fresh output directories outside the checkout. From its
-                root, the first command retrains the audited SFT. The second independently retrains
-                B from the pinned SFT weights and measured reward pair, using the effective config{" "}
+                <code className="break-all">29bcf5db21b63142d97057193549ed7bd458f322</code>. The
+                commands require the pinned inputs. To use local snapshots for RL B, supply{" "}
+                <code>--model-dir</code> and <code>--data-dir</code>. Use fresh output directories
+                outside the checkout. From its root, the first command retrains the audited SFT. The
+                second independently retrains B from the pinned SFT weights and measured reward
+                pair, using the effective config{" "}
                 <code className="break-all">fund_terms/training/rl/config/grpo_v6_b.yaml</code>.
                 This B entry point runs locally on the training GPUs without Modal.
               </P>
@@ -1033,28 +1033,28 @@ function Index() {
               </P>
               <CodeBlock label="Commands to retrain SFT and RL B">{trainCommands}</CodeBlock>
               <p className="mb-3 mt-6 text-sm text-muted-foreground">
-                The following pinned Hub datasets are private rerun inputs. They are displayed as
-                unlinked text and are never fetched by this page.
+                The following versions identify the exact data used in training and evaluation. This
+                page never downloads the data.
               </p>
               <Table
                 caption="Input · pinned Hub dataset"
                 head={["Input", "Pinned Hub dataset"]}
                 rows={pinnedDatasets.map((d) => [
                   d.label,
-                  <Priv key={d.name} name={d.name} rev={d.rev}>
-                    Private pinned input
-                  </Priv>,
+                  <code key={d.name} className="break-all text-xs">
+                    {d.name}@{d.rev}
+                  </code>,
                 ])}
                 boldLast={false}
                 numeric={false}
               />
               <h3 className="mb-3 mt-8 font-bold text-2xl">Score all four checkpoints</h3>
               <P>
-                The recorded evaluator used private Halo revision{" "}
+                The recorded evaluator used Halo revision{" "}
                 <code className="break-all">f4e5ff3ae38ef499157e1e4202659673ae4960ae</code>, one
                 H100 PCIe 80 GB and vLLM 0.32.0. All runs disabled thinking and used temperature
                 0.6, top-p 0.95 and a 16,384-token output cap. The checkpoint and dataset
-                identifiers here are private rerun inputs. From the evaluation checkout root, run in
+                identifiers pin the versions we tested. From the evaluation checkout root, run in
                 Bash with access to the snapshots.
               </P>
               <CodeBlock label="Commands to score Base, SFT, RL A and RL B">
@@ -1098,10 +1098,7 @@ function Index() {
           <p>
             NVIDIA Nemotron post-training · Track ID: <code>ft-nemotron</code>
           </p>
-          <p>
-            Private workspace preview for judges · unpublished. Recorded model outputs only. A
-            person must check every decision.
-          </p>
+          <p>This report shows recorded model outputs. A person must check every decision.</p>
         </div>
       </footer>
     </div>
