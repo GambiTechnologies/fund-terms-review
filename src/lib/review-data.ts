@@ -264,7 +264,7 @@ score() {
 score base nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 a9904d24bcc1d289a1950fa9d2b978c47cf903b9
 score v6-sft mlemes/ft-nemotron-sft-v6 27560260780bf961b216a5d77dfd0e6d53f9961b
 score v6-a mlemes/ft-nemotron-rl-v6-a 31ab574ce1da223181bf1359fd5236cde29191cd
-score v6-b mlemes/ft-nemotron-rl-v6-b 5fe33dea4e156645770933c875bbdc390f5dbcfe`;
+score v6-b gambitech/ft-nemotron-rl-v6-b 5fe33dea4e156645770933c875bbdc390f5dbcfe`;
 
 export const platformRows = [
   ["Halo 1.3.0 / whitehalo 1.3.0", "One LoRA SFT and two single-turn offline GRPO runs. The deterministic evaluator scored all four checkpoints."],
