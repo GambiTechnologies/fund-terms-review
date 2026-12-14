@@ -31,7 +31,7 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "A plain-language report on recorded language-model reviews of investment fund documents and the measured White Circle training tradeoff." },
       { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Reviewing investment fund documents before filing" },
-      { property: "og:description", content: "A private report explaining the review task, four recorded examples and the measured model results." },
+      { property: "og:description", content: "A private report explaining the review task, three recorded examples and the measured model results." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -256,7 +256,7 @@ function Index() {
               <p className="mt-3 max-w-[65ch] text-sm leading-relaxed">Counts sum three seeds. Table F1 scores average the three seed scores. Micro-F1 pools findings within each seed. Verdict accuracy counts all 900 decisions.</p>
               <div className="mt-8">
                 <h3 className="font-serif text-2xl">Results by decoding seed</h3>
-                <p className="mb-4 mt-1 max-w-[65ch] text-sm">All seeds are combined by default. These controls are separate from the four-case replay and the country table, which remain fixed across the same three runs.</p>
+                <p className="mb-4 mt-1 max-w-[65ch] text-sm">All seeds are combined by default. These controls are separate from the three-case replay and the country table, which remain fixed across the same three runs.</p>
                 <SeedExplorer />
               </div>
             </Details>
@@ -276,12 +276,13 @@ function Index() {
           </Section>
 
           <Section id="try" title="Reviewing a sample draft">
-            <P>These examples compare a reader’s decision with the recorded model responses.</P>
+            <P>We selected three examples after testing where RL B matched the reference decision. The full results above include every test case.</P>
+            <P>These are recorded seed-0 responses, not live inference. White Circle changed the training scores. RL B made the decisions.</P>
             <Demo />
             <div className="mt-5">
               <Details title="Recorded examples and selection">
-                <P>In one Brazilian filing, clause 2.6 forbids partial distribution of the offering and clause 2.7 permits it. SFT identified the contradiction. B returned an empty findings list and approved the filing. In another, B approved a filing where SFT saw a contradiction between calculating a unit value and converting units. <strong>B gave no explanation, so we cannot infer how it decided.</strong></P>
-                <P>The four US and Brazilian replay cases were selected after scoring the strict test at seed 0. The two US examples share one source filing. The models saw full cases and longer prompts; the replay shows condensed clauses and recorded first explanations or questions where available. Demo outputs are recorded BF16 responses at seed 0, with no live inference.</P>
+                <P>In the Brazilian fund-units example, B approved a filing where SFT saw a contradiction between calculating a unit value and converting units. <strong>B gave no explanation, so we cannot infer how it decided.</strong></P>
+                <P>The three US and Brazilian replay cases were selected after scoring the strict test at seed 0. The two US examples share one source filing. The models saw full cases and longer prompts; the replay shows condensed clauses and recorded first explanations or questions where available.</P>
               </Details>
             </div>
           </Section>
@@ -307,7 +308,7 @@ function Index() {
               <div className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
                 <h3 className="font-serif text-xl"><a href="#try" className="font-bold text-primary underline">4 · Lovable</a></h3>
                 <p className="text-sm leading-relaxed">The page compares a reader’s decision with recorded model responses and replays saved training scores.</p>
-                <p className="text-sm leading-relaxed"><strong>Four recorded cases</strong> and three training examples. No live model is used.</p>
+                <p className="text-sm leading-relaxed"><strong>Three recorded cases</strong> and three training examples. No live model is used.</p>
               </div>
               <div className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
                 <h3 className="font-serif text-xl"><DetailLink target="platforms-details"><strong>5 · Firecrawl</strong></DetailLink></h3>

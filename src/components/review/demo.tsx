@@ -181,7 +181,7 @@ export function Demo() {
           </div>
         ) : null}
       </div>
-      <p className="bg-secondary px-4 py-3 text-xs leading-relaxed">These four seed-0 examples were selected after evaluation. They are not training examples. The models read the full cases; these answers were recorded earlier.</p>
+      <p className="bg-secondary px-4 py-3 text-xs leading-relaxed">These three seed-0 examples are not training examples. The models read the full cases; these answers were recorded earlier.</p>
     </div>
   );
 }

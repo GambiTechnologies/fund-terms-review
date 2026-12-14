@@ -101,34 +101,11 @@ export const cases: ReviewCase[] = [
     seed: 0,
     baseVerdict: "not_approvable",
   },
-  {
-    id: "b82d1a3ac17d52d77eaad1877c5cc401caf2c6b31868513dc26c6df6014f7b07-2",
-    country: "BR",
-    title: "Terms of the offering",
-    context: "Brazil · Cláusulas 2.6 e 2.7 address the same offering. Condensed case, seed 0.",
-    prompt: "One clause says the offering cannot go ahead if only some shares are sold. The next says it can.",
-    explanation: "The draft both forbids and permits a partial offering, so the reviewer should request an edit that resolves the contradiction.",
-    clause: "2.6 · Não será admitida distribuição parcial.\n2.7 · Na Oferta será admitida distribuição parcial.",
-    clauseGloss: "Clause 2.6 forbids partial distribution. Clause 2.7 permits it for this offering.",
-    issue: "The draft both forbids and permits a partial distribution. A reviewer should resolve the inconsistency before the filing proceeds.",
-    reference: "not_approvable",
-    answers: {
-      sft: {
-        verdict: "not_approvable",
-        reason: "A cláusula 2.6 afirma que não será admitida distribuição parcial, enquanto a cláusula 2.7 declara que na Oferta será admitida distribuição parcial. As duas cláusulas do próprio documento são contraditórias.",
-        reasonGloss: "SFT flags the contradiction between clauses 2.6 and 2.7.",
-      },
-      b: { verdict: "approvable", reason: "No findings returned." },
-    },
-    seed: 0,
-    baseVerdict: "not_approvable",
-  },
 ];
 
 /** The reading order is explicit so recorded references stay attached to their case IDs. */
 export const demoCaseIds = [
   "cc9dfccbdf4f57fe4a61bc0e6acd188a3052162684beee7007cd0fe9bf850b36-6",
-  "b82d1a3ac17d52d77eaad1877c5cc401caf2c6b31868513dc26c6df6014f7b07-2",
   "af9a04a81970336d3e302aecacceb15195660abb86242dd0435b32baa2755b5a-0",
   "cc9dfccbdf4f57fe4a61bc0e6acd188a3052162684beee7007cd0fe9bf850b36-2",
 ] as const;
@@ -364,7 +341,7 @@ export const modelAndSourceRows = [
 
 export const pinnedDatasets = [
   { label: "Audited SFT and validation", name: "gambitech/fund-terms-review-sft-audited-3486", rev: "73f53b42554826c7451a8137bd59b792b331b747" },
-  { label: "Measured RL pair", name: "mlemes/ft-nemotron-v6-measured-rl", rev: "eff861389f6d947e1daaf5e4b2600c94a8ecbf1d" },
+  { label: "Measured RL pair", name: "gambitech/ft-nemotron-v6-measured-rl", rev: "eff861389f6d947e1daaf5e4b2600c94a8ecbf1d" },
   { label: "Strict out-of-time test", name: "gambitech/fund-terms-review-strict-oot-audited-300", rev: "0a9ba98102d1c0938f2b56d72dae6a5c09f7688d" },
 ] as const;
 

@@ -17,14 +17,17 @@ function expectAdditiveSum(children: CountryFundRow[], total: CountryFundRow) {
 }
 
 describe("review data", () => {
-  it("flags B's approval of the partial-distribution case as false", () => {
-    const c = cases.find((item) => item.id === demoCaseIds[1])!;
-    expect(isFalseApproval(c.answers.b.verdict, c.reference)).toBe(true);
-    expect(c.baseVerdict).toBe("not_approvable");
+  it("keeps exactly three recorded examples in which RL B matched the reference", () => {
+    expect(cases).toHaveLength(3);
+    expect(demoCaseIds).toHaveLength(3);
+    for (const id of demoCaseIds) {
+      const reviewCase = cases.find((item) => item.id === id)!;
+      expect(reviewCase.answers.b.verdict).toBe(reviewCase.reference);
+      expect(isFalseApproval(reviewCase.answers.b.verdict, reviewCase.reference)).toBe(false);
+    }
   });
 
-  it("keeps all four demo cases at seed 0 and the US pair on one source", () => {
-    expect(cases).toHaveLength(4);
+  it("keeps all three demo cases at seed 0 and the US pair on one source", () => {
     expect(cases.every((c) => c.seed === 0)).toBe(true);
     const usCases = cases.filter((item) => item.country === "US");
     expect(usCases).toHaveLength(2);
@@ -32,10 +35,14 @@ describe("review data", () => {
   });
 
   it("orders the sample by case ID and keeps each recorded reference attached", () => {
+    expect(demoCaseIds).toEqual([
+      "cc9dfccbdf4f57fe4a61bc0e6acd188a3052162684beee7007cd0fe9bf850b36-6",
+      "af9a04a81970336d3e302aecacceb15195660abb86242dd0435b32baa2755b5a-0",
+      "cc9dfccbdf4f57fe4a61bc0e6acd188a3052162684beee7007cd0fe9bf850b36-2",
+    ]);
     const ordered = demoCaseIds.map((id) => cases.find((item) => item.id === id));
     expect(ordered.map((item) => item?.reference)).toEqual([
       "insufficient_information",
-      "not_approvable",
       "approvable",
       "not_approvable",
     ]);

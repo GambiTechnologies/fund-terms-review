@@ -1,7 +1,6 @@
 # Current tasks
 
-- [x] Show all four model scores in phone-specific grids for the main comparison and every country, category and filing row.
-- [x] Apply the requested country summary, validation/RL wording and neutral sample titles without changing recorded results.
-- [x] Verify every sample choice and country expansion at 360px, 390px and desktop, with no phone horizontal scrolling or external requests.
-- [x] Remove the duplicate SFT vs RL B bar panels and the change-strip warning line; use one plain paragraph below the main table and one in the expanded details.
-- [x] Verify the expanded disclosures, tables and mobile layouts after the removals.
+- [x] Keep only the three recorded seed-0 examples where RL B matched the reference, in the requested order.
+- [x] Update the sample explanation, recorded-examples note, sponsor row, seed-control note, metadata and tests.
+- [x] Change only the frozen measured-RL dataset identifier to gambitech while preserving its revision and the other model identifiers.
+- [x] Verify all nine choice paths, navigation between three cases, the technical identifiers, and narrow and wide layouts without external requests.
