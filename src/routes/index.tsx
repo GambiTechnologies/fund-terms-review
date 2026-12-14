@@ -896,7 +896,7 @@ function Index() {
               </P>
               <p className="mb-5 max-w-[65ch] text-sm leading-relaxed">
                 Provenance for the three replayed examples: measured RL snapshot{" "}
-                <code className="break-all">eff861389f6d947e1daaf5e4b2600c94a8ecbf1d</code>;
+                <code className="break-all">8ccd14050e9c23e176ddc813403f5bfaf7685d70</code>;
                 one-based JSONL rows 72 (seed 46), 56 (47), 36 (46 and comparison 44). The score
                 changes provide no evidence of intent.
               </p>
@@ -1013,15 +1013,17 @@ function Index() {
                 <Src href="https://github.com/whitecircle/halo/blob/4a6c0a60420262c1da8de11b32277a0d1bc1581b/examples/sft/nemotron_h/nemotron-3.5-lightning-ep8-lora.yaml">
                   Upstream Halo SFT recipe
                 </Src>
+                <Src href="https://github.com/mlemes/halo/tree/review/rl-b-submission/fund_terms">
+                  Submission code and reproduction guide
+                </Src>
               </Sources>
               <P>
-                Use Halo and whitehalo 1.3.0 at submission checkout{" "}
-                <code className="break-all">29bcf5db21b63142d97057193549ed7bd458f322</code>. The
-                commands require the pinned inputs. To use local snapshots for RL B, supply{" "}
-                <code>--model-dir</code> and <code>--data-dir</code>. Use fresh output directories
-                outside the checkout. From its root, the first command retrains the audited SFT. The
-                second independently retrains B from the pinned SFT weights and measured reward
-                pair, using the effective config{" "}
+                Use Halo and whitehalo 1.3.0 on the submission branch{" "}
+                <code className="break-all">review/rl-b-submission</code>. The commands require the
+                pinned inputs. To use local snapshots for RL B, supply <code>--model-dir</code> and{" "}
+                <code>--data-dir</code>. Use fresh output directories outside the checkout. From its
+                root, the first command retrains the audited SFT. The second independently retrains
+                B from the pinned SFT weights and measured reward pair, using the effective config{" "}
                 <code className="break-all">fund_terms/training/rl/config/grpo_v6_b.yaml</code>.
                 This B entry point runs locally on the training GPUs without Modal.
               </P>
@@ -1041,9 +1043,15 @@ function Index() {
                 head={["Input", "Pinned Hub dataset"]}
                 rows={pinnedDatasets.map((d) => [
                   d.label,
-                  <code key={d.name} className="break-all text-xs">
-                    {d.name}@{d.rev}
-                  </code>,
+                  <a
+                    key={d.name}
+                    className="break-all text-xs underline underline-offset-2"
+                    href={`https://huggingface.co/datasets/${d.name}/tree/${d.rev}`}
+                  >
+                    <code>
+                      {d.name}@{d.rev}
+                    </code>
+                  </a>,
                 ])}
                 boldLast={false}
                 numeric={false}
@@ -1081,8 +1089,9 @@ function Index() {
               <P>
                 <span className="mt-3 block">
                   The weights inherit OpenMDW 1.1. The Halo License covers Halo and Apache-2.0
-                  covers our separate code. Public redistribution rights for fund-authored text and
-                  generated labels remain under review.
+                  covers our separate code. The public copies mask personal IDs in 12 supervised
+                  training rows and one prompt shared by both RL arms. The answers, rewards and
+                  evaluation data are unchanged. Fund documents retain their original rights.
                 </span>
               </P>
             </Details>

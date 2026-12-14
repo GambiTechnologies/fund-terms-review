@@ -407,7 +407,7 @@ export const trainingSampleRows = [
 export const modelAndSourceRows = [
   [
     "Case generation",
-    "openai/gpt-6-luna for train, openai/gpt-6.1-terra for held-out cases. Isolated copy of the December 6 inputs at gambitech/fund-terms-review-v6-source@a78c375fc02ff2a1a556bfb39f493fd6bca224ce.",
+    "openai/gpt-6-luna for train, openai/gpt-6.1-terra for held-out cases. Isolated copy of the December 6 inputs at gambitech/fund-terms-review-v6-source-public@a92d7bd5f499ceb77f0c8dfecdcabc5b3606b178.",
   ],
   [
     "Two-vote original-filing screen",
@@ -438,18 +438,18 @@ export const modelAndSourceRows = [
 export const pinnedDatasets = [
   {
     label: "Source files and generator inputs",
-    name: "gambitech/fund-terms-review-v6-source",
-    rev: "a78c375fc02ff2a1a556bfb39f493fd6bca224ce",
+    name: "gambitech/fund-terms-review-v6-source-public",
+    rev: "a92d7bd5f499ceb77f0c8dfecdcabc5b3606b178",
   },
   {
     label: "Audited SFT and validation",
-    name: "gambitech/fund-terms-review-sft-audited-3486",
-    rev: "73f53b42554826c7451a8137bd59b792b331b747",
+    name: "gambitech/fund-terms-review-sft-audited-3486-public",
+    rev: "d24873421f6d22138022c5457c70f8746075cdf3",
   },
   {
     label: "Measured RL pair",
-    name: "gambitech/ft-nemotron-v6-measured-rl",
-    rev: "eff861389f6d947e1daaf5e4b2600c94a8ecbf1d",
+    name: "gambitech/ft-nemotron-v6-measured-rl-public",
+    rev: "8ccd14050e9c23e176ddc813403f5bfaf7685d70",
   },
   {
     label: "Strict out-of-time test",
