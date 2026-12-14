@@ -251,6 +251,48 @@ export const combinedCounts: Record<Model, readonly [number, number]> = {
   "RL B": [355, 208],
 };
 
+export const testChecks = [
+  {
+    title: "Separate the filings",
+    text: "We kept entire fund families together. No filing, family, template or exact prompt appeared in more than one of the training, validation and test sets.",
+  },
+  {
+    title: "Fix the test in advance",
+    text: "We fixed the four models, filing groups and three random seeds before testing. We made no changes to training, prompts or scoring after seeing the results.",
+  },
+  {
+    title: "Count every attempt",
+    text: "Each model used the same settings. Answers the scoring program couldn’t read counted as errors. All cases counted, including those outside the demo.",
+  },
+] as const;
+
+export const auditChecks = [
+  [
+    "How did a filing qualify?",
+    "Two AI reviewers had to agree that the original met the supplied rules. Of 1,386 filings screened, 368 qualified. We set aside 646 uncertain cases, including 108 unresolved ties. A failed review never counted as a clean vote.",
+  ],
+  [
+    "Could the models recognize a near copy?",
+    "We removed 20 Brazilian training sources that resembled validation filings. We then compared five-word phrases in the original documents across sets. No pair reached 80% overlap by the Jaccard measure. Earlier versions of documents could still have appeared in the base model’s training.",
+  ],
+  [
+    "What did we change between RL A and B?",
+    "Both started from the same supervised model and used the same 768 answers in the same order. Only B applied the White Circle deduction. We deliberately chose training cases where the checks could matter. The rate of penalties in training cannot tell us how often errors occur in new filings.",
+  ],
+  [
+    "Could a shortcut raise the score?",
+    "Yes. We tested a rule that always lists zero issues. It scored 33.33% overall because one third of the drafts were clean, and 0% on drafts with issues. That is why we report both scores and count false approvals separately.",
+  ],
+  [
+    "How did we account for related cases?",
+    "Several drafts can come from one filing. To estimate uncertainty, we drew 1,000 samples of the 24 fund families, keeping each family’s drafts and repeated answers together. We adjusted for nine statistical comparisons. The later comparison of B with A was exploratory.",
+  ],
+  [
+    "Who checked the follow-up questions?",
+    "A separate AI reviewer compared the questions with the missing facts without seeing model names, scores or decisions. We kept that review separate from training and official scoring. Legal experts have yet to verify the labels.",
+  ],
+] as const;
+
 export const questionReviewRows = [
   ["No question", "255", "252"],
   ["Asked any question", "195", "198"],

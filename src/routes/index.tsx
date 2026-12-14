@@ -8,6 +8,8 @@ import { WhiteCircleReplay } from "@/components/review/white-circle";
 import { SeedExplorer } from "@/components/review/charts";
 import { Sources, Src } from "@/components/review/cite";
 import {
+  auditChecks,
+  combinedCounts,
   modelAndSourceRows,
   modelComparisonRows,
   questionReviewRows,
@@ -17,7 +19,9 @@ import {
   pinnedDatasets,
   platformUsage,
   scoreCommands,
+  seedCounts,
   splitSeedRows,
+  testChecks,
   strictResultRows,
   trainCommands,
   trainingSampleRows,
@@ -335,7 +339,10 @@ function Index() {
                 Clean drafts lift the finding score because an empty list can earn full credit.
                 Every draft still needs human review.
               </p>
-              <a href="#models">See all four models ↓</a>
+              <div className="flex flex-wrap gap-x-5 gap-y-2">
+                <a href="#validity">How we checked the results ↓</a>
+                <a href="#models">See all four models ↓</a>
+              </div>
             </div>
             <Details
               id="context-sources"
@@ -510,15 +517,64 @@ function Index() {
             title="How often did each model get it right?"
           >
             <p className="max-w-[86ch] text-lg">
-              We used 30 later filings from 24 fund families held out of training to see how the
-              models handled new drafts. We kept some drafts clean and added conflicts or missing
-              facts to others. We built 300 cases, half from each country, and ran each three times.
-              That gave us 900 decisions per model.
+              A gain can look modest beside results on other tasks. The clearest comparison here is
+              how often the models got the same drafts right. RL B made{" "}
+              <strong>
+                {combinedCounts["RL B"][0] - combinedCounts.Base[0]} more correct decisions
+              </strong>{" "}
+              than the original model across 900 attempts. On the same 300 drafts, it got{" "}
+              {seedCounts[0]["RL B"][0] - seedCounts[0].Base[0]} more right in the first run,{" "}
+              {seedCounts[1]["RL B"][0] - seedCounts[1].Base[0]} more in the second and{" "}
+              {seedCounts[2]["RL B"][0] - seedCounts[2].Base[0]} more in the third. We trained each
+              RL version once.
             </p>
-            <p className="mt-3 text-[15px] text-muted-foreground">
-              Each country had 50 clean drafts, 50 needing an edit and 50 missing a fact. We scored
-              the action and the issues separately.
-            </p>
+            <div id="validity" className="mt-6 border-t-2 border-primary pt-4">
+              <h3 className="text-2xl font-bold tracking-tight">How we kept the comparison fair</h3>
+              <p className="mt-2 max-w-[86ch]">
+                We tested on 30 later filings from 24 fund families. Both the filing and review
+                dates were on or after June 1, 2026. Brazil and the US each contributed 50 clean
+                drafts, 50 needing an edit and 50 missing a fact.
+              </p>
+              <ol className="my-5 grid gap-4 md:grid-cols-3 md:gap-7">
+                {testChecks.map(({ title, text }, index) => (
+                  <li key={title} className="border-t border-border pt-3">
+                    <h4 className="flex gap-2 font-bold">
+                      <span className="font-mono text-primary" aria-hidden="true">
+                        0{index + 1}
+                      </span>
+                      {title}
+                    </h4>
+                    <p className="mt-1 text-[15px] leading-relaxed">{text}</p>
+                  </li>
+                ))}
+              </ol>
+              <Details id="audit-checks" title="See the checks behind the numbers">
+                <dl className="grid gap-5 md:grid-cols-2 md:gap-x-9">
+                  {auditChecks.map(([question, answer]) => (
+                    <div key={question}>
+                      <dt className="font-bold">{question}</dt>
+                      <dd className="mt-1 text-base leading-relaxed">{answer}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <p className="mt-5 max-w-[86ch] text-base">
+                  We rebuilt the three data splits from the source files and saved review decisions.
+                  The training, validation and test files matched the published copies byte for
+                  byte. The public training copies mask personal IDs. The test data are unchanged.
+                </p>
+                <Sources>
+                  <Src href="https://github.com/mlemes/halo/blob/7652a13e0ceba4a6354acec14bfdf83d4e10b11e/fund_terms/dataset/audited/README.md">
+                    Rebuild the data
+                  </Src>{" "}
+                  <Src href="https://github.com/mlemes/halo/blob/7652a13e0ceba4a6354acec14bfdf83d4e10b11e/fund_terms/results/strict-oot-v6.md">
+                    Results by run
+                  </Src>{" "}
+                  <Src href="https://github.com/mlemes/halo/blob/7652a13e0ceba4a6354acec14bfdf83d4e10b11e/fund_terms/results/question-review.md">
+                    Blinded question review
+                  </Src>
+                </Sources>
+              </Details>
+            </div>
             <div className="my-6">
               <table className="result-grid w-full text-right text-[clamp(11px,3.2vw,15px)] tabular-nums md:text-base">
                 <caption className="sr-only">Later-dated test, three runs per case</caption>
@@ -548,11 +604,15 @@ function Index() {
             </div>
             <div className="my-6 grid gap-5 md:grid-cols-2 md:gap-x-[5%] [&_h3]:mb-2 [&_h3]:text-xl [&_h3]:font-bold">
               <div>
-                <h3>Most of the gain came from examples</h3>
+                <h3>How much did each step add?</h3>
                 <p>
-                  Supervised training added 68 correct decisions. Compared with that model, RL A
-                  added 11 and RL B added 26. With one training run each, the gains over SFT are
-                  uncertain.
+                  Supervised training added 68 correct decisions. RL A added 11 more and RL B added
+                  26 more, each compared with the supervised model. We chose B after seeing the
+                  results. The smaller gains over supervised training could reflect which fund
+                  families we tested.{" "}
+                  <a className="font-bold text-primary underline" href="#seed-results">
+                    See the uncertainty estimates
+                  </a>
                 </p>
               </div>
               <div>
