@@ -130,7 +130,7 @@ function Index() {
                 </div>
               </div>
               <p className="mt-3 text-sm leading-relaxed"><strong>RL B is our primary choice after comparing all four checkpoints.</strong> The additional false approvals are its safety tradeoff. These results do not prove that White Circle prevents reward hacking.</p>
-              <p className="mt-3 text-sm text-muted-foreground">Team lead @mlemes · Team member @yankaled</p>
+              <p className="mt-3 text-sm text-muted-foreground">Team lead: @mlemes · Team member: @yankaled</p>
             </div>
             <section id="try" aria-labelledby="try-h">
               <h2 id="try-h" className="mb-3 font-serif text-2xl">You are the reviewer. Clear it, request an edit, or ask?</h2>
@@ -164,7 +164,8 @@ function Index() {
           </Section>
 
           <Section id="results" kicker="Measured outcome · all four checkpoints" title="What happened on later filings?">
-            <P>We fixed four checkpoints before testing. Base is NVIDIA’s untuned model. SFT learned from labeled reviews. Two RL arms started from that same SFT checkpoint. A used the task reward alone. B added a White Circle policy deduction. Each model reviewed the same 300 cases at seeds 0, 1 and 2. The cases came from 30 filings in 24 families, with filing and review dates on or after June 1, 2026. Each country contributed 50 cases per verdict.</P>
+            <P>We fixed four checkpoints before testing, then chose B for the competition after seeing the strict test. Base is NVIDIA’s untuned model. SFT learned from labeled reviews. Two RL arms started from that same SFT checkpoint. A used the task reward alone. B added a White Circle policy deduction. Each model reviewed the same 300 cases at seeds 0, 1 and 2. The cases came from 30 filings in 24 families, with filing and review dates on or after June 1, 2026. Each country contributed 50 cases per verdict.</P>
+            <P><strong>SFT remains the safety reference.</strong> Both RL arms exceeded the proposed false-approval limit.</P>
             <Table caption="Strict out-of-time test · three seeds combined" head={["Metric", "Base", "SFT", "RL A", "RL B (primary)"]} rows={strictResultRows} />
             <p className="mt-3 max-w-[68ch] text-sm leading-relaxed">Counts sum three seeds. Table F1 scores average the three seed scores. Micro-F1 pools findings within each seed. Verdict accuracy counts all 900 decisions.</p>
             <div className="mt-6 border-l-4 border-primary pl-4">
@@ -174,7 +175,7 @@ function Index() {
             <Appendix title="Paired differences, intervals and significance tests">
               <Table caption="Paired differences across the same cases" head={["Paired difference", "Strict finding F1 per case, pp (95% CI)", "Verdict accuracy, pp (95% CI)", "Change in false approvals / 600"]} rows={pairedDifferenceRows} boldLast={false} />
               <div className="mt-4">
-                <P>Intervals resample all 24 fund families 1,000 times with seed 1234, keeping each family’s cases and seeds together. We trained each arm once. Neither arm’s accuracy gain over SFT reached the 5% threshold in exploratory one-sided family tests (Holm-adjusted p = 0.2607 for A and 0.1143 for B). Both arms exceeded our proposed one-percentage-point tolerance for extra approvals on required rejections.</P>
+                <P>Intervals resample all 24 fund families 1,000 times with seed 1234, keeping each family’s cases and seeds together. We trained each arm once. Neither arm’s accuracy gain over SFT reached the 5% threshold in exploratory one-sided family tests (Holm-adjusted p = 0.2607 for A and 0.1143 for B). Both arms exceeded our proposed one-percentage-point tolerance for extra approvals on required rejections. <strong>The B-minus-A interval is exploratory after selection, unadjusted and outside the nine-test Holm family.</strong></P>
               </div>
             </Appendix>
 
@@ -240,9 +241,9 @@ function Index() {
             </Appendix>
 
             <Appendix title="Train SFT and RL B">
-              <P>We adapted Halo’s eight-GPU expert-parallel LoRA recipe. SFT used 3,486 rows (3,105 distinct prompts), rank 32, alpha 64, a 98,304-token limit, peak learning rate 0.0001 and one epoch. Step 29 had the lowest validation loss. Both RL arms processed the same 96 groups in the same order, eight answers per group, 64 answers per update and 12 updates per arm. Each saw 193,483 unmasked answer tokens. All three runs used seed 42.</P>
+              <P>We adapted Halo’s eight-GPU expert-parallel LoRA recipe. SFT used 3,486 rows (3,105 distinct prompts), rank 32, alpha 64, a 98,304-token limit, peak learning rate 0.0001 and one epoch. Step 29 had the lowest validation loss. Both RL arms used learning rate 0.00001 and KL weight 0.04. Training answers were sampled from SFT with seeds 42–49, temperature 0.7 and top-p 0.95. Both RL arms processed the same 96 groups in the same order, eight answers per group, 64 answers per update and 12 updates per arm. Each saw 193,483 unmasked answer tokens. All three runs used seed 42.</P>
               <Sources><Src href="https://github.com/whitecircle/halo/blob/2edfc96f20515d17341b90bbee25ac3186076df2/scripts/benchmarks/reference/configs/nemotron-3.5-lightning-sft-lora-ep8.yaml">Upstream Halo reference config</Src></Sources>
-              <P>Use Halo and whitehalo 1.3.0 at training checkout <code className="break-all">56bb91cc6a68a78bf5ca49b1bb145ab68f3fdec7</code>. These release commands assume anonymous access to the pinned inputs. While they remain private, supply local snapshots to the B command with <code>--model-dir</code> and <code>--data-dir</code>. Use fresh output directories outside the checkout. From its root, the first command retrains the audited SFT. The second independently retrains B from the pinned SFT weights and measured reward pair, using the effective config <code>fund_terms/training/rl/config/grpo_v6_b.yaml</code>. This B entry point runs locally on the training GPUs without Modal.</P>
+              <P>Use Halo and whitehalo 1.3.0 at training checkout <code className="break-all">b56b2ad1b3f9c73d8f8f1d244db59c1a9e48eca2</code>. These release commands assume anonymous access to the pinned inputs. While they remain private, supply local snapshots to the B command with <code>--model-dir</code> and <code>--data-dir</code>. Use fresh output directories outside the checkout. From its root, the first command retrains the audited SFT. The second independently retrains B from the pinned SFT weights and measured reward pair, using the effective config <code className="break-all">fund_terms/training/rl/config/grpo_v6_b.yaml</code>. This B entry point runs locally on the training GPUs without Modal.</P>
               <CodeBlock label="Commands to retrain SFT and RL B">{trainCommands}</CodeBlock>
               <p className="mb-3 mt-6 text-sm text-muted-foreground">The following pinned Hub datasets are private rerun inputs. They are displayed as unlinked text and are never fetched by this page.</p>
               <Table
@@ -258,7 +259,7 @@ function Index() {
               <P>The recorded evaluator used private Halo revision <code className="break-all">f4e5ff3ae38ef499157e1e4202659673ae4960ae</code>, one H100 PCIe 80 GB and vLLM 0.32.0. All runs disabled thinking and used temperature 0.6, top-p 0.95 and a 16,384-token output cap. The checkpoint and dataset identifiers here are private rerun inputs. From the evaluation checkout root, run in Bash with access to the snapshots.</P>
               <CodeBlock label="Commands to score Base, SFT, RL A and RL B">{scoreCommands}</CodeBlock>
               <div className="mt-4">
-                <P>Validation uses <code>validation.jsonl</code> from the audited SFT revision, <code>--seeds 0</code> and <code>--out runs/validation-v6-rl</code>. Both images use the prefix <code className="break-all">public.ecr.aws/whitecircle/halo@sha256:</code>. Training uses <code className="break-all">828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c</code>. Serving uses <code className="break-all">d52223b873a9e58f281591b1fb1f149d8fd5a75da2ed44ddb6cf18c729f930db</code>.</P>
+                <P>Validation uses <code>validation.jsonl</code> from the audited SFT revision, <code>--seeds 0</code> and <code>--out /tmp/ft-validation-v6-rl</code>. Both images use the prefix <code className="break-all">public.ecr.aws/whitecircle/halo@sha256:</code>. Training uses <code className="break-all">828187917641e74394a435d907de31fb69a8d3d579dc8cf974fc009e16f4040c</code>. Serving uses <code className="break-all">d52223b873a9e58f281591b1fb1f149d8fd5a75da2ed44ddb6cf18c729f930db</code>.</P>
               </div>
             </Appendix>
 
@@ -276,7 +277,7 @@ function Index() {
         </article>
       </main>
       <footer className="border-t-4 border-double border-foreground">
-        <p className="mx-auto max-w-6xl px-4 py-6 text-xs text-muted-foreground">Gambi Technologies · Team lead @mlemes · Team member @yankaled. Private workspace preview for judges. Recorded outputs only; human review required for every clearance.</p>
+        <p className="mx-auto max-w-6xl px-4 py-6 text-xs text-muted-foreground">Gambi Technologies · Team lead: @mlemes · Team member: @yankaled. Private workspace preview for judges. Recorded outputs only; human review required for every clearance.</p>
       </footer>
     </div>
   );

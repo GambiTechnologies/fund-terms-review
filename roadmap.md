@@ -1,5 +1,6 @@
 # Current tasks
 
-- [x] Replace the article, tables, citations, pins and commands with the final judge draft.
-- [x] Update the four-case recorded demo and make all seeds the default results view.
-- [x] Verify data totals, desktop and phone interaction, accessibility and offline behavior.
+- [x] Apply the requested team, model-selection and statistical disclosures.
+- [x] Update RL methods, reproduction checkouts, literal commands and output paths.
+- [x] Add the specified White Circle, Brev, Mistral, OpenAI and Lovable usage disclosures.
+- [x] Verify the unchanged demo, exact text, desktop and phone layout, tests and offline behavior.

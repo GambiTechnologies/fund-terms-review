@@ -193,6 +193,7 @@ export const modelAndSourceRows = [
   ["Case generation", "openai/gpt-6-luna for train, openai/gpt-6.1-terra for held-out cases. December 6 release gambitech/whitecircle-halo-finance-2026@4ef6fc69794dc2bbe639ec5e9a8f3f20fd713d5b."],
   ["Two-vote original-filing screen", "deepseek/deepseek-v4.1-flash-1017 and z-ai/glm-5.3-flash, with mistralai/mistral-large-4-0 for potential tie breaks."],
   ["US rewrite and equivalence check", "deepseek/deepseek-v4.1-flash-1017 drafted. openai/gpt-oss-120b checked against the original. Hosted model IDs were recorded without immutable weight revisions."],
+  ["Source preparation", "Claude Haiku 5.5 handled disputed image transcription during source preparation, separate from labels."],
   ["Brazilian filings and rules", "CVM 2026 index, November 30 snapshot, filtered on TP_DOC = REGUL FDO. The December 3 archive covers Resolução CVM 175, its amendments through CVM 247 and Annexes I–IV, with dated provisions per case."],
   ["US filings and rules", "EDGAR accession and primary document per filing. Rule 23c-3 version 2021-08-01 for the strict test, with fictional amendments supplied in applicable cases."],
 ] as const;
@@ -204,7 +205,7 @@ export const pinnedDatasets = [
 ] as const;
 
 export const trainCommands = `python3 fund_terms/training/sft/retrain.py --audited --out /tmp/ft-v6-sft
-python3 fund_terms/training/rl/retrain_b.py --out /tmp/ft-v6-b`;
+python3 fund_terms/training/rl/retrain_b.py --out "$(mktemp -d)/ft-v6-b"`;
 
 export const scoreCommands = `set -e
 cd fund_terms/eval
@@ -214,7 +215,7 @@ dataset=hf://datasets/gambitech/fund-terms-review-strict-oot-audited-300@0a9ba98
 score() {
   python3 -m fteval reproduce --name "$1" --model "$2" --revision "$3" \\
     --dataset "$dataset" --finding-schema audited_v1 --cases all \\
-    --seeds 0,1,2 --concurrency 32 --out runs/strict-oot-v6
+    --seeds 0,1,2 --concurrency 32 --out /tmp/ft-strict-oot-v6
 }
 
 score base nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16 a9904d24bcc1d289a1950fa9d2b978c47cf903b9
@@ -224,14 +225,16 @@ score v6-b mlemes/ft-nemotron-rl-v6-b 5fe33dea4e156645770933c875bbdc390f5dbcfe`;
 
 export const platformRows = [
   ["Halo 1.3.0 / whitehalo 1.3.0", "One LoRA SFT and two single-turn offline GRPO runs. The deterministic evaluator scored all four checkpoints."],
-  ["White Circle", "Earlier policies scored 320 calibration answers and 101 positive-reward answers in an influence check. The 96-case retry used 901 distinct evidence packets. Its API window reported $0. In the final sample, 157/768 answers were flagged and 45/96 groups met the shift criterion. Final two-policy wording lacks independent calibration. Total V6 policy spend is unverified."],
+  ["White Circle", "Earlier policies scored 320 calibration answers and 101 positive-reward answers in an influence check. The 96-case retry used 901 distinct evidence packets. White Circle processed 5,816 distinct evidence packets in the final 672-group screen; the 96 selected groups used 930 packets. Code paths: fund_terms/training/rl/audited_wc.py and fund_terms/training/rl/config/redesign_policies.json. Its API window reported $0. In the final sample, 157/768 answers were flagged and 45/96 groups met the shift criterion. Final two-policy wording lacks independent calibration. Total V6 policy spend is unverified."],
   ["Modal", "Eight B200s per run. SFT took 57m 24s of trainer time (7.65 GPU-hours). Credits covered $79.30 for training, memory check and startup. The paired RL runs took 20m 34s and 16m 51s (4.99 GPU-hours including setup and saving). Metered usage was $46.06 before credits, including $4.81 for transfers. SFT launcher fund_terms/training/sft/modal_app.py."],
-  ["NVIDIA Brev", "One H100 PCIe 80 GB per allocation. Earlier V6 generation retries and Base validation had elapsed-time estimates of $3.49, $1.16 and $2.54 ($7.19 subtotal). Initial SFT validation and rollout collection showed a separate provisional $1.51 balance drop. Final A/B validation and four-model strict testing took 1h 53m including provisioning, estimated at $7.10."],
-  ["OpenRouter", "Dec 1–9 activity recorded $72.87 billed to providers via bring-your-own-key (BYOK) and $5.55 in OpenRouter credit for generation, page review and calibration. Later Mistral-only screening of 1,386 originals plus 224 tie-break reviews cost about $21.70 BYOK including its pilot. The Nebius/Groq rewrite and check used 33 responses, about $0.059 combined."],
+  ["NVIDIA Brev", "One H100 PCIe 80 GB per allocation. Earlier V6 generation retries and Base validation had elapsed-time estimates of $3.49, $1.16 and $2.54 ($7.19 subtotal). The $2.54 allocation was 40m 38s at $3.756/h, already included in that subtotal. A separate expansion of 576 groups took 40m 29s at $3.96/h, an estimated $2.67; the balance fell $3.30 during that window, possibly including earlier use. Initial SFT validation and rollout collection showed a separate provisional $1.51 balance drop. Final A/B validation and four-model strict testing took 1h 53m including provisioning, estimated at $7.10."],
+  ["OpenRouter", "Dec 1–9 activity recorded $72.87 billed to providers via bring-your-own-key (BYOK) and $5.55 in OpenRouter credit for generation, page review and calibration. The Nebius/Groq rewrite and check used 33 responses, about $0.059 combined."],
+  ["Mistral", "Through OpenRouter BYOK, screening of 1,386 originals plus 224 tie-break reviews used an estimated $21.70 including its pilot; earlier policy calibration used $8.09. These provider amounts are already covered by the BYOK disclosures where applicable."],
+  ["OpenAI", "OpenAI BYOK generated cases via OpenRouter, distinct from Codex development."],
   ["Baseten", "Calibration of deepseek/deepseek-v4.1-flash used $0.0104 in Baseten credit, included in the Dec 1–9 BYOK figure. The judge accepted 6/6 reference fixes and 0/6 wrong fixes. A separate $1.00 screening pilot supplied zero votes to the audited labels."],
   ["Nebius", "Served US rewrite drafts as an OpenRouter provider. The team claimed zero direct Token Factory credits."],
   ["Firecrawl", "307 Parse credits for extraction checks and difficult pages, plus 13 credits to retrieve SEC filings for rewrites. The free Government Index check (casegen.govcheck) matched the Rule 23c-3 excerpt and located four citing SEC documents."],
-  ["Lovable", "Private project for the write-up and recorded case review. The displayed workspace balance fell from 105 to 103 credits during the first build."],
+  ["Lovable", "Private project for the write-up and recorded case review. Displayed workspace balance: 105 → 96.9 credits across the first two builds only."],
   ["Hugging Face Hub", "Versioned checkpoints and datasets for private reruns."],
   ["Codex", "Development and source checks. The team attributed no separate dollar charge."],
   ["OpenCode Go", "Four source-page visual reviews, $0.0108756 of included allowance, $0 charged."],
