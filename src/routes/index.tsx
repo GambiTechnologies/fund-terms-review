@@ -1,7 +1,7 @@
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { z } from "zod";
 import { useEffect, type ReactNode } from "react";
-import { sponsors, getSponsor } from "@/lib/sponsor-data";
+import { sponsors } from "@/lib/sponsor-data";
 import { Demo } from "@/components/review/demo";
 import { CountryResults } from "@/components/review/country-results";
 import { WhiteCircleReplay } from "@/components/review/white-circle";
@@ -13,7 +13,7 @@ import {
   models,
   pairedDifferenceRows,
   pinnedDatasets,
-  platformRows,
+  platformUsage,
   scoreCommands,
   splitSeedRows,
   strictResultRows,
@@ -293,7 +293,7 @@ function Index() {
                 <p className="text-sm leading-relaxed">{sponsor.result}</p>
               </div>)}
             </div>
-            <h3 className="mt-6 font-serif text-xl">Other platforms and tools</h3>
+            <h3 className="mt-6 font-serif text-xl">Other competition partners</h3>
             <ul className="mt-3 grid gap-x-8 gap-y-4 sm:grid-cols-2">
               {sponsors.slice(7).map((sponsor) => <li key={sponsor.slug} className="text-sm"><Link to="/sponsors/$slug" params={{ slug: sponsor.slug }} className="font-semibold text-primary underline">{sponsor.name}</Link><span className="mt-1 block text-muted-foreground">{sponsor.role}</span></li>)}
             </ul>
@@ -301,11 +301,27 @@ function Index() {
           </Section>
 
           <Section id="platforms-details" title="Platforms used">
-            <p className="mb-4 max-w-[65ch] text-sm leading-relaxed">Development and scoring used separate tools. This visible ledger retains the measured usage windows, billing qualifications and secondary services. Provider amounts overlap the routing ledger and should not be added again. Platform pages distinguish models, hosts, routing and billing.</p>
-            <Table caption="Platform · work and measured usage" head={["Platform", "Work and measured usage"]} rows={platformRows.map(([name, usage]) => {
-              const slug = name === "NVIDIA Brev" ? "nvidia" : name === "Hugging Face Hub" ? "hugging-face" : name === "OpenAI and Codex" ? "openai" : sponsors.find((sponsor) => sponsor.name === name)?.slug;
-              return [slug && getSponsor(slug) ? <Link key={name} to="/sponsors/$slug" params={{ slug }} className="text-primary underline">{name}</Link> : name, usage];
-            })} boldLast={false} numeric={false} />
+            <p className="mb-4 max-w-[65ch] text-sm leading-relaxed">
+              Select a sponsor for its role, evidence and costs. OpenRouter reports charges billed
+              to other providers, so some amounts overlap.
+            </p>
+            <Table
+              caption="Competition partners and measured usage"
+              head={["Sponsor", "Work and measured usage"]}
+              rows={sponsors.map(({ name, slug }) => [
+                <Link
+                  key={slug}
+                  to="/sponsors/$slug"
+                  params={{ slug }}
+                  className="font-semibold text-primary underline"
+                >
+                  {name}
+                </Link>,
+                platformUsage[slug],
+              ])}
+              boldLast={false}
+              numeric={false}
+            />
           </Section>
 
           <Section id="details" title="Evidence and reproduction">

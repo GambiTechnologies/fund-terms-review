@@ -1,3 +1,5 @@
+import type { SponsorSlug } from "./sponsor-data";
+
 export type Verdict = "approvable" | "not_approvable" | "insufficient_information";
 export type Seed = 0 | 1 | 2;
 export const models = ["Base", "SFT", "RL A", "RL B"] as const;
@@ -334,7 +336,10 @@ export const modelAndSourceRows = [
   ["Case generation", "openai/gpt-6-luna for train, openai/gpt-6.1-terra for held-out cases. December 6 release gambitech/whitecircle-halo-finance-2026@4ef6fc69794dc2bbe639ec5e9a8f3f20fd713d5b."],
   ["Two-vote original-filing screen", "deepseek/deepseek-v4.1-flash-1017 and z-ai/glm-5.3-flash, with mistralai/mistral-large-4-0 for potential tie breaks."],
   ["US rewrite and equivalence check", "deepseek/deepseek-v4.1-flash-1017 drafted. openai/gpt-oss-120b checked against the original. Hosted model IDs were recorded without immutable weight revisions."],
-  ["Source preparation", "Claude Haiku 5.5 handled disputed image transcription during source preparation, separate from labels."],
+  [
+    "Source preparation",
+    "Anthropic Claude Haiku 5.5 transcribed disputed images for $0.295 of OpenRouter credit. The separate OpenCode Go pilot reviewed four filings. Uncertainty kept all four on hold. It used $0.0108756 in allowance and charged $0.",
+  ],
   ["Brazilian filings and rules", "CVM 2026 index, November 30 snapshot, filtered on TP_DOC = REGUL FDO. The December 3 archive covers Resolução CVM 175, its amendments through CVM 247 and Annexes I–IV, with dated provisions per case."],
   ["US filings and rules", "EDGAR accession and primary document per filing. Rule 23c-3 version 2021-08-01 for the strict test, with fictional amendments supplied in applicable cases."],
 ] as const;
@@ -364,23 +369,30 @@ score v6-sft mlemes/ft-nemotron-sft-v6 27560260780bf961b216a5d77dfd0e6d53f9961b
 score v6-a mlemes/ft-nemotron-rl-v6-a 31ab574ce1da223181bf1359fd5236cde29191cd
 score v6-b gambitech/ft-nemotron-rl-v6-b 5fe33dea4e156645770933c875bbdc390f5dbcfe`;
 
-export const platformRows = [
-  ["Halo 1.3.0 / whitehalo 1.3.0", "One LoRA SFT and two single-turn offline GRPO runs. The deterministic evaluator scored all four checkpoints."],
-  ["White Circle", "Earlier policies scored 320 calibration answers and 101 positive-reward answers in an influence check. The 96-case retry used 901 distinct evidence packets. White Circle processed 5,816 distinct evidence packets in the final 672-group screen; the 96 selected groups used 930 packets. Code paths: fund_terms/training/rl/audited_wc.py and fund_terms/training/rl/config/redesign_policies.json. Its API window reported $0. In the final sample, 157/768 answers were flagged and 45/96 groups met the shift criterion. Final two-policy wording lacks independent calibration. Total V6 policy spend is unverified."],
-  ["Modal", "Eight B200s per run. SFT took 57m 24s of trainer time (7.65 GPU-hours). Credits covered $79.30 for training, memory check and startup. The paired RL runs took 20m 34s and 16m 51s (4.99 GPU-hours including setup and saving). Metered usage was $46.06 before credits, including $4.81 for transfers. SFT launcher fund_terms/training/sft/modal_app.py. Training itself cost $60.77; memory check $18.26 and failed setup $0.27. The two RL jobs cost $41.25 plus $4.81 transfers and took 70m 17s including queues and final checks. Earlier V2 SFT work used $198.17 through December 8, separately."],
-  ["NVIDIA Brev", "One H100 PCIe 80 GB per allocation. Earlier V6 generation retries and Base validation had elapsed-time estimates of $3.49, $1.16 and $2.54 ($7.19 subtotal). The $2.54 allocation was 40m 38s at $3.756/h, already included in that subtotal. A separate expansion of 576 groups took 40m 29s at $3.96/h, an estimated $2.67; the balance fell $3.30 during that window, possibly including earlier use. Initial SFT validation and rollout collection showed a separate provisional $1.51 balance drop. Final A/B validation and four-model strict testing took 1h 53m including provisioning, estimated at $7.10. Separate historical evaluations were estimated at $28.40 for V1 and $5.85 for V2 including provisioning; those used a different test."],
-  ["OpenRouter", "Dec 1–9 activity recorded $72.87 billed to providers via bring-your-own-key (BYOK) and $5.55 in OpenRouter credit for generation, page review and calibration. The Nebius/Groq rewrite and check used 33 responses, about $0.059 combined."],
-  ["Mistral", "Through OpenRouter BYOK, screening of 1,386 originals plus 224 tie-break reviews used an estimated $21.70 including its pilot; earlier policy calibration used $8.09. These provider amounts are already covered by the BYOK disclosures where applicable."],
-  ["OpenAI and Codex", "OpenAI BYOK generated cases via OpenRouter: $9.42 for Luna and $61.00 for Terra. A separate 5,008-page Luna review used about $5.26 of OpenRouter credit. Early policy checks used 20 Sol calls for 80 answers at $3.52. These overlap the routing ledger. Codex supported development, source review, tests and direct work with the Lovable project; no separate dollar charge was attributed."],
-  ["Baseten", "Calibration of deepseek/deepseek-v4.1-flash used $0.0104 in Baseten credit, included in the Dec 1–9 BYOK figure. The judge accepted 6/6 reference fixes and 0/6 wrong fixes. A separate $1.00 screening pilot supplied zero votes to the audited labels."],
-  ["Nebius", "Served US rewrite drafts as an OpenRouter provider. The team claimed zero direct Token Factory credits."],
-  ["Firecrawl", "307 Parse credits for extraction checks and difficult pages, plus 13 credits to retrieve SEC filings for rewrites. The free Government Index check (casegen.govcheck) matched the Rule 23c-3 excerpt and located four citing SEC documents."],
-  ["Lovable", "Private project for the write-up and recorded case review. Displayed workspace balance: 105 → 96.9 credits across the first two builds only (8.1 credits, not total usage). The project is synchronized with GitHub."],
-  ["Hugging Face Hub", "Versioned checkpoints and datasets for private reruns."],
-  ["Anthropic", "Claude Haiku 5.5 through OpenRouter read disputed source images. $0.295 of OpenRouter credit, part of page-review spending. Luna’s 5,008-page count does not describe this sample."],
-  ["Groq", "Hosted OpenAI gpt-oss-120b through OpenRouter to check US rewrites drafted on Nebius. The paired workflow produced 12 accepted edits from 33 responses including retries and pilot; about $0.059 combined is already reported under OpenRouter. No separate per-host cost is inferred."],
-  ["OpenCode Go", "Four source-page visual reviews; uncertainty kept all four on hold. $0.0108756 of included allowance, $0 charged."],
-] as const;
+export const platformUsage = {
+  "white-circle":
+    "Halo 1.3.0 and whitehalo 1.3.0 ran one supervised job and two offline RL jobs. Two White Circle policies flagged 157 of 768 training answers and lowered 88 scores. In 45 of 96 groups, the gap between two correct answers shifted by at least 0.25 in normalized weight. Total policy spend is unverified.",
+  modal:
+    "Eight B200 GPUs per job. Supervised training took 57m 24s and used $79.30 including setup and memory checks. RL A took 20m 34s and RL B took 16m 51s. Together they cost $46.06 before credits, including transfers.",
+  openrouter:
+    "One interface routed case generation, source review and calibration. December 1–9 activity showed $5.55 in OpenRouter credits and $72.87 billed to providers using our own keys.",
+  lovable:
+    "We built the four-model dashboard and replayed three recorded cases. The first two builds used 8.1 workspace credits. GitHub keeps the report and its source in sync.",
+  firecrawl:
+    "307 Parse credits for table checks and difficult pages, plus 13 credits to retrieve SEC filings. The free Government Index check matched the US rule excerpt and found four citing SEC documents.",
+  baseten:
+    "A $0.0104 judge check accepted six reference edits and rejected six incorrect ones. A separate screening pilot cost about $1.00. It contributed no votes to the audited labels.",
+  nvidia:
+    "Nemotron 3.5 Lightning was the starting model. On NVIDIA Brev, one 80 GB H100 ran both RL validation sets and all four later-dated tests in 1h 53m including setup, an estimated $7.10.",
+  openai:
+    "Through OpenRouter, GPT-6 Luna wrote training cases ($9.42) and GPT-6.1 Terra wrote held-out cases ($61.00). Codex supported development and source checks.",
+  mistral:
+    "Mistral hosted the review of 1,386 original filings and 224 follow-up checks. Screening cost about $21.70. Earlier policy calibration cost $8.09.",
+  nebius:
+    "Nebius hosted US rewrite drafts through OpenRouter. Drafting and independent checks together used 33 responses and cost about $0.059. We used no direct Token Factory credits.",
+  "hugging-face":
+    "The Hub holds the three trained checkpoints, three final datasets and the original source release. We pinned each revision for reproduction.",
+} satisfies Record<SponsorSlug, string>;
 
 /** A wrong approval: the model said "clear" when the reference needs action. */
 export function isFalseApproval(model: Verdict, reference: Verdict) {
