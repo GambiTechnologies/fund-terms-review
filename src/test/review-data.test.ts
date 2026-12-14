@@ -1,9 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { cases, combinedCounts, isFalseApproval, models, seedCounts, whiteCircleExamples, type Seed } from "../lib/review-data";
+import { cases, combinedCounts, countryFundRows, demoCaseIds, isFalseApproval, modelComparisonRows, models, seedCounts, whiteCircleExamples, type CountryFundRow, type Seed } from "../lib/review-data";
+
+function additiveValues(row: CountryFundRow) {
+  return [
+    row.cases,
+    row.decisions,
+    row.needsAction,
+    ...models.flatMap((model) => [row.results[model].correct, row.results[model].falseApprovals]),
+  ];
+}
+
+function expectAdditiveSum(children: CountryFundRow[], total: CountryFundRow) {
+  const expected = additiveValues(total);
+  const actual = additiveValues(children[0]!).map((_, index) => children.reduce((sum, row) => sum + additiveValues(row)[index]!, 0));
+  expect(actual).toEqual(expected);
+}
 
 describe("review data", () => {
   it("flags B's approval of the partial-distribution case as false", () => {
-    const c = cases[3]!;
+    const c = cases.find((item) => item.id === demoCaseIds[1])!;
     expect(isFalseApproval(c.answers.b.verdict, c.reference)).toBe(true);
     expect(c.baseVerdict).toBe("not_approvable");
   });
@@ -11,8 +26,19 @@ describe("review data", () => {
   it("keeps all four demo cases at seed 0 and the US pair on one source", () => {
     expect(cases).toHaveLength(4);
     expect(cases.every((c) => c.seed === 0)).toBe(true);
-    const [first, second] = cases;
-    expect(first!.id.split("-")[0]).toBe(second!.id.split("-")[0]);
+    const usCases = cases.filter((item) => item.country === "US");
+    expect(usCases).toHaveLength(2);
+    expect(usCases[0]!.id.split("-")[0]).toBe(usCases[1]!.id.split("-")[0]);
+  });
+
+  it("orders the sample by case ID and keeps each recorded reference attached", () => {
+    const ordered = demoCaseIds.map((id) => cases.find((item) => item.id === id));
+    expect(ordered.map((item) => item?.reference)).toEqual([
+      "insufficient_information",
+      "not_approvable",
+      "approvable",
+      "not_approvable",
+    ]);
   });
 
   it("sums each strict-test seed to the combined article totals", () => {
@@ -22,6 +48,60 @@ describe("review data", () => {
         expect(combinedCounts[model][metric]).toBe(sum);
       }
     }
+  });
+
+  it("keeps the requested default four-model comparison", () => {
+    expect(modelComparisonRows).toEqual([
+      ["Correct / 900", "261", "329", "340", "355"],
+      ["Accuracy", "29.00%", "36.56%", "37.78%", "39.44%"],
+      ["Strict finding F1 per case", "4.47%", "16.19%", "21.06%", "22.61%"],
+      ["Verdict macro-F1", "17.71%", "35.84%", "36.93%", "38.57%"],
+      ["False approvals / 600 needing action", "0", "115", "202", "208"],
+      ["Reference findings matched / 846", "90", "97", "87", "95"],
+    ]);
+  });
+
+  it("sums filings to categories and categories to each country without mixing subtotals", () => {
+    for (const country of ["BR", "US"] as const) {
+      const total = countryFundRows.find((row) => row.country === country && !row.fundType)!;
+      const categories = countryFundRows.filter((row) => row.country === country && row.fundType && !row.filing);
+      expect(categories).toHaveLength(5);
+      expectAdditiveSum(categories, total);
+      for (const category of categories) {
+        const filings = countryFundRows.filter((row) => row.country === country && row.fundType === category.fundType && row.filing);
+        expectAdditiveSum(filings, category);
+      }
+    }
+  });
+
+  it("reconciles both country totals with the 900 decisions and 600 cases needing action", () => {
+    const totals = countryFundRows.filter((row) => !row.fundType);
+    expectAdditiveSum(totals, {
+      country: "BR",
+      fundType: "",
+      filing: "",
+      family: "",
+      cases: 300,
+      decisions: 900,
+      needsAction: 600,
+      results: {
+        Base: { correct: 261, accuracyPct: 29, strictF1Pct: 0, falseApprovals: 0 },
+        SFT: { correct: 329, accuracyPct: 0, strictF1Pct: 0, falseApprovals: 115 },
+        "RL A": { correct: 340, accuracyPct: 0, strictF1Pct: 0, falseApprovals: 202 },
+        "RL B": { correct: 355, accuracyPct: 0, strictF1Pct: 0, falseApprovals: 208 },
+      },
+    });
+  });
+
+  it("keeps recorded accuracy rounded to two decimals and preserves zero-action denominators", () => {
+    for (const row of countryFundRows) {
+      for (const model of models) {
+        const result = row.results[model];
+        const expected = row.decisions === 0 ? 0 : Math.round((result.correct / row.decisions) * 10_000) / 100;
+        expect(result.accuracyPct).toBe(expected);
+      }
+    }
+    expect(countryFundRows.filter((row) => row.needsAction === 0).map((row) => row.filing)).toEqual(["US-04", "US-11"]);
   });
 
   it("keeps the three saved White Circle examples and their before/after scores", () => {

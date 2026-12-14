@@ -1,174 +1,187 @@
-import { useState, type KeyboardEvent } from "react";
-import { cases, isFalseApproval, verdictLabel, type RecordedAnswer, type Verdict } from "@/lib/review-data";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { cases, demoCaseIds, isFalseApproval, verdictLabel, type RecordedAnswer, type Verdict } from "@/lib/review-data";
 
-const choices: Verdict[] = ["approvable", "not_approvable", "insufficient_information"];
+const demoCases = demoCaseIds.map((id) => {
+  const reviewCase = cases.find((item) => item.id === id);
+  if (!reviewCase) throw new Error(`Missing recorded demo case: ${id}`);
+  return reviewCase;
+});
 
-function VerdictTag({ v, reference }: { v: Verdict; reference: Verdict }) {
-  const ok = v === reference;
-  const missed = isFalseApproval(v, reference);
+const choices: { value: Verdict; label: string; hint: string }[] = [
+  { value: "approvable", label: "Let it proceed", hint: "The wording is consistent" },
+  { value: "not_approvable", label: "Request an edit", hint: "A term is wrong or conflicts with another" },
+  { value: "insufficient_information", label: "Ask for a fact", hint: "Something needed to decide is missing" },
+];
+
+function VerdictTag({ verdict, reference }: { verdict: Verdict; reference: Verdict }) {
+  const matches = verdict === reference;
+  const missed = isFalseApproval(verdict, reference);
   return (
-    <span className={`inline-block border px-2 py-1 text-sm font-semibold ${missed ? "border-destructive bg-risk-soft text-destructive" : ok ? "border-primary text-primary" : "border-foreground/40 text-foreground"}`}>
-      {verdictLabel[v]} · {missed ? "Missed a problem" : ok ? "Matches expected answer" : "Different action"}
+    <span className={`inline-block border px-2 py-1 text-sm font-semibold ${missed ? "border-destructive bg-risk-soft text-destructive" : matches ? "border-primary text-primary" : "border-foreground/40"}`}>
+      {verdictLabel[verdict]} · {missed ? "Missed a problem" : matches ? "Matches expected decision" : "Different action"}
     </span>
   );
 }
 
-function RecordedReason({ answer, country }: { answer: RecordedAnswer; country: "US" | "BR" }) {
-  if (answer.reason === "No findings returned.") {
-    return (
-      <p className="mt-3 border-l-2 border-border pl-3 text-sm leading-relaxed">
-        <strong>Empty-list metadata:</strong> “No findings returned.” This is not a recorded explanation, so the model’s reasoning cannot be inferred.
-      </p>
-    );
-  }
+function RecordedReason({ title, answer, country }: { title: string; answer?: RecordedAnswer; country: "US" | "BR" }) {
   return (
-    <div className="mt-3">
-      <p className="text-xs font-semibold text-muted-foreground">Recorded first explanation or question</p>
-      <p lang={country === "BR" ? "pt-BR" : "en"} className="mt-1 text-sm leading-relaxed">“{answer.reason}”</p>
-      {answer.reasonGloss ? (
-        <p className="mt-2 border-l-2 border-primary pl-3 text-sm leading-relaxed">
-          <strong>English summary of the Portuguese reason</strong> (editorial gloss, not another model output): {answer.reasonGloss}
+    <div className="border-t border-border py-4">
+      <h5 className="font-semibold">{title}</h5>
+      {!answer ? (
+        <p className="mt-2 text-sm text-muted-foreground">Recorded Base verdict only; no Base explanation is supplied.</p>
+      ) : answer.reason === "No findings returned." ? (
+        <p className="mt-2 border-l-2 border-border pl-3 text-sm leading-relaxed">
+          <strong>Empty-list metadata:</strong> “No findings returned.” This is not a recorded explanation, so the model’s reasoning cannot be inferred.
         </p>
-      ) : null}
-    </div>
-  );
-}
-
-function ModelResult({ title, modelName, verdict, reference, answer, country }: {
-  title: string;
-  modelName: string;
-  verdict: Verdict;
-  reference: Verdict;
-  answer?: RecordedAnswer;
-  country: "US" | "BR";
-}) {
-  return (
-    <div className={`min-w-0 border-t-4 pt-3 ${isFalseApproval(verdict, reference) ? "border-destructive" : title === "Trained with White Circle" ? "border-primary" : "border-foreground"}`}>
-      <h4 className="font-serif text-xl">{title}</h4>
-      <p className="mb-3 text-xs text-muted-foreground">{modelName}</p>
-      <VerdictTag v={verdict} reference={reference} />
-      {answer ? <RecordedReason answer={answer} country={country} /> : (
-        <p className="mt-3 text-sm text-muted-foreground">Actual recorded Base verdict only; no Base explanation is supplied.</p>
+      ) : (
+        <div className="mt-2">
+          <p className="text-xs font-semibold text-muted-foreground">Recorded first explanation or question</p>
+          <p lang={country === "BR" ? "pt-BR" : "en"} className="mt-1 text-sm leading-relaxed">“{answer.reason}”</p>
+          {answer.reasonGloss ? (
+            <p className="mt-2 border-l-2 border-primary pl-3 text-sm leading-relaxed">
+              <strong>English summary of the Portuguese reason</strong> (editorial gloss, not another model output): {answer.reasonGloss}
+            </p>
+          ) : null}
+        </div>
       )}
     </div>
   );
 }
 
 export function Demo() {
-  const [idx, setIdx] = useState(0);
+  const [index, setIndex] = useState(0);
   const [pick, setPick] = useState<Verdict | null>(null);
-  const [shown, setShown] = useState(false);
-  const c = cases[idx]!;
+  const questionRef = useRef<HTMLHeadingElement>(null);
+  const reviewCase = demoCases[index]!;
 
-  const select = (i: number) => {
-    setIdx(i);
+  const focusQuestion = () => requestAnimationFrame(() => questionRef.current?.focus());
+
+  const selectCase = (nextIndex: number) => {
+    setIndex(nextIndex);
     setPick(null);
-    setShown(false);
+    focusQuestion();
   };
 
-  const choose = (value: Verdict) => {
-    setPick(value);
-    setShown(false);
+  const reset = () => {
+    setPick(null);
+    focusQuestion();
   };
 
-  const navigateChoices = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+  const navigateChoices = (event: KeyboardEvent<HTMLButtonElement>, choiceIndex: number) => {
     let nextIndex: number | undefined;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (index + 1) % choices.length;
-    if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = (index - 1 + choices.length) % choices.length;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (choiceIndex + 1) % choices.length;
+    if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = (choiceIndex - 1 + choices.length) % choices.length;
     if (event.key === "Home") nextIndex = 0;
     if (event.key === "End") nextIndex = choices.length - 1;
     if (nextIndex === undefined) return;
 
     event.preventDefault();
-    choose(choices[nextIndex]!);
+    setPick(choices[nextIndex]!.value);
     event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>("[role='radio']")[nextIndex]?.focus();
   };
 
   return (
     <div className="border-y-2 border-foreground">
-      <div role="group" aria-label="Recorded test examples" className="grid grid-cols-2 border-b border-border md:grid-cols-4">
-        {cases.map((k, i) => (
-          <button
-            key={k.id}
-            type="button"
-            aria-pressed={i === idx}
-            onClick={() => select(i)}
-            className={`min-h-14 border-r border-border p-3 text-left text-sm last:border-r-0 ${i === idx ? "bg-card font-semibold" : "hover:bg-secondary"}`}
-          >
-            <span className="block text-xs text-muted-foreground">Example {i + 1} · {k.country}</span>
-            <span className="font-serif text-base">{k.title}</span>
-          </button>
-        ))}
-      </div>
-
       <div className="bg-card p-4 sm:p-6">
-        <h3 className="font-serif text-2xl">{c.title}</h3>
-        <p className="mt-1 text-xs text-muted-foreground">{c.country === "BR" ? "Brazil · condensed Portuguese clause" : "United States · condensed clause paraphrase"}</p>
-        <blockquote lang={c.country === "BR" ? "pt-BR" : "en"} className="mt-4 whitespace-pre-line border-l-4 border-primary pl-4 font-serif text-xl leading-snug">
-          {c.clause}
-        </blockquote>
-        {c.clauseGloss ? (
-          <p className="mt-3 border-l-2 border-primary pl-3 text-sm leading-relaxed">
-            <strong>English summary of the Portuguese clause</strong> (editorial summary, not model output): {c.clauseGloss}
-          </p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Example {index + 1} of {demoCases.length} · {reviewCase.country === "BR" ? "Brazil" : "United States"}
+        </p>
+        <h3 className="mt-2 font-serif text-2xl">{reviewCase.title}</h3>
+        <p className="mt-4 max-w-[65ch] font-serif text-xl leading-relaxed">{reviewCase.prompt}</p>
+        {reviewCase.country === "BR" ? (
+          <details className="mt-4 max-w-[65ch] border-y border-border">
+            <summary className="min-h-11 cursor-pointer py-2 text-sm font-semibold">Original language</summary>
+            <blockquote lang="pt-BR" className="whitespace-pre-line pb-4 font-serif text-lg leading-relaxed">{reviewCase.clause}</blockquote>
+          </details>
         ) : null}
-        {c.country === "US" ? <p className="mt-3 text-xs text-muted-foreground">The two US examples come from the same source filing.</p> : null}
 
-        <fieldset className="mt-5">
-          <legend id="reader-decision" className="text-sm font-semibold">Reader decision</legend>
-          <div role="radiogroup" aria-labelledby="reader-decision" className="mt-2 grid gap-2 sm:grid-cols-3">
-            {choices.map((v, i) => (
-              <button
-                key={v}
-                type="button"
-                role="radio"
-                aria-checked={pick === v}
-                tabIndex={pick === v || (pick === null && i === 0) ? 0 : -1}
-                onClick={() => choose(v)}
-                onKeyDown={(event) => navigateChoices(event, i)}
-                className={`flex min-h-12 cursor-pointer items-center gap-2 border p-3 text-left text-sm ${pick === v ? "border-foreground bg-secondary font-semibold" : "border-border"}`}
-              >
+        <h4 id="sample-question" ref={questionRef} tabIndex={-1} className="mt-6 font-serif text-xl">What should the reviewer do next?</h4>
+        <div role="radiogroup" aria-labelledby="sample-question" className="mt-3 grid gap-2 md:grid-cols-3">
+          {choices.map((choice, choiceIndex) => (
+            <button
+              key={choice.value}
+              type="button"
+              role="radio"
+              aria-checked={pick === choice.value}
+              tabIndex={pick === choice.value || (pick === null && choiceIndex === 0) ? 0 : -1}
+              onClick={() => setPick(choice.value)}
+              onKeyDown={(event) => navigateChoices(event, choiceIndex)}
+              className={`min-h-16 border p-3 text-left ${pick === choice.value ? "border-foreground bg-secondary" : "border-border"}`}
+            >
+              <span className="flex items-center gap-2 font-semibold">
                 <span aria-hidden="true" className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-primary">
-                  {pick === v ? <span className="h-2 w-2 rounded-full bg-primary" /> : null}
+                  {pick === choice.value ? <span className="h-2 w-2 rounded-full bg-primary" /> : null}
                 </span>
-                {verdictLabel[v]}
-              </button>
-            ))}
-          </div>
-        </fieldset>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" onClick={() => setShown(true)} disabled={!pick} aria-controls="review-results" className="min-h-11 bg-foreground px-5 text-sm font-semibold text-background disabled:opacity-40">Compare answers</button>
-          <button type="button" onClick={() => { setPick(null); setShown(false); }} className="min-h-11 border border-foreground px-5 text-sm">Reset</button>
-          <button type="button" onClick={() => select((idx + 1) % cases.length)} className="min-h-11 border border-border px-5 text-sm">Next example</button>
+                {choice.label}
+              </span>
+              <span className="mt-1 block pl-6 text-xs text-muted-foreground">{choice.hint}</span>
+            </button>
+          ))}
         </div>
 
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {shown && pick ? `Recorded answers shown. Reader decision: ${verdictLabel[pick]}. Expected answer: ${verdictLabel[c.reference]}. Recorded original and trained model results are now shown.` : ""}
+          {pick ? `Your choice: ${verdictLabel[pick]}. Expected decision: ${verdictLabel[reviewCase.reference]}. Recorded model answers are shown.` : ""}
         </div>
 
-        {shown && pick ? (
-          <div id="review-results" className="mt-6 border-t border-foreground pt-5" aria-label="Recorded review results">
-            <div className="mb-5">
-              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reader decision</h4>
-              <VerdictTag v={pick} reference={c.reference} />
-            </div>
-            <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-              <ModelResult title="Original model" modelName="Base · NVIDIA untuned model" verdict={c.baseVerdict} reference={c.reference} country={c.country} />
-              <ModelResult title="Trained on examples" modelName="SFT · supervised fine-tune" verdict={c.answers.sft.verdict} reference={c.reference} answer={c.answers.sft} country={c.country} />
-              <ModelResult title="Trained with White Circle" modelName="RL B · reinforcement learning with White Circle" verdict={c.answers.b.verdict} reference={c.reference} answer={c.answers.b} country={c.country} />
-              <div className="min-w-0 border-t-4 border-foreground pt-3">
-                <h4 className="font-serif text-xl">Expected answer</h4>
-                <p className="mb-3 text-xs text-muted-foreground">Accepted research label and issue</p>
-                <p className="font-semibold">{verdictLabel[c.reference]}</p>
-                <p className="mt-2 text-sm leading-relaxed">{c.issue}</p>
+        {pick ? (
+          <div id="review-results" className="mt-6 border-t border-foreground pt-5" aria-label="Decision and recorded model answers">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Your choice</h5>
+                <div className="mt-2"><VerdictTag verdict={pick} reference={reviewCase.reference} /></div>
+              </div>
+              <div>
+                <h5 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Expected decision</h5>
+                <p className="mt-2 font-semibold">{verdictLabel[reviewCase.reference]}</p>
               </div>
             </div>
+            <p className="mt-4 max-w-[65ch] text-sm leading-relaxed">{reviewCase.explanation}</p>
+
+            <div className="mt-6 overflow-x-auto">
+              <table className="w-full min-w-[38rem] border-collapse text-sm">
+                <caption className="mb-2 text-left font-serif text-xl">Recorded model answers</caption>
+                <thead>
+                  <tr className="border-y border-foreground">
+                    <th scope="col" className="w-[24%] px-2 py-2 text-left">Model</th>
+                    <th scope="col" className="px-2 py-2 text-left">Recorded verdict</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b border-border">
+                    <th scope="row" className="px-2 py-3 text-left font-normal"><strong>Base</strong><span className="block text-xs text-muted-foreground">Original model</span></th>
+                    <td className="px-2 py-3"><VerdictTag verdict={reviewCase.baseVerdict} reference={reviewCase.reference} /></td>
+                  </tr>
+                  <tr className="border-b border-border">
+                    <th scope="row" className="px-2 py-3 text-left font-normal"><strong>SFT</strong><span className="block text-xs text-muted-foreground">Trained on examples</span></th>
+                    <td className="px-2 py-3"><VerdictTag verdict={reviewCase.answers.sft.verdict} reference={reviewCase.reference} /></td>
+                  </tr>
+                  <tr className="border-b border-border">
+                    <th scope="row" className="px-2 py-3 text-left font-normal"><strong>RL B</strong><span className="block text-xs text-muted-foreground">Further training with White Circle</span></th>
+                    <td className="px-2 py-3"><VerdictTag verdict={reviewCase.answers.b.verdict} reference={reviewCase.reference} /></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <details className="mt-4 border-b border-border">
+              <summary className="min-h-12 cursor-pointer py-3 font-semibold">Recorded reasons and questions</summary>
+              <div className="pb-3">
+                <RecordedReason title="Base" country={reviewCase.country} />
+                <RecordedReason title="SFT" answer={reviewCase.answers.sft} country={reviewCase.country} />
+                <RecordedReason title="RL B" answer={reviewCase.answers.b} country={reviewCase.country} />
+              </div>
+            </details>
+
+            <div className="mt-5 flex flex-wrap items-center gap-4">
+              <button type="button" onClick={() => selectCase(index === demoCases.length - 1 ? 0 : index + 1)} className="min-h-11 bg-foreground px-5 text-sm font-semibold text-background">
+                {index === demoCases.length - 1 ? "Start over" : "Next example"}
+              </button>
+              <button type="button" onClick={reset} className="min-h-11 text-sm font-semibold text-primary underline">Try again</button>
+            </div>
           </div>
-        ) : (
-          <p id="review-results" className="mt-4 text-sm text-muted-foreground">Recorded answers appear after a reader selects a decision.</p>
-        )}
+        ) : null}
       </div>
-      <p className="bg-secondary px-4 py-3 text-xs leading-relaxed">Four examples chosen after testing. You see a summary. The models read the full case. Answers were saved earlier.</p>
+      <p className="bg-secondary px-4 py-3 text-xs leading-relaxed">These four seed-0 examples were selected after evaluation. They are not training examples. The models read the full cases; these answers were recorded earlier.</p>
     </div>
   );
 }

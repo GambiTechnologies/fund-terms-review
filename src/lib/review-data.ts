@@ -14,6 +14,8 @@ export interface ReviewCase {
   country: "US" | "BR";
   title: string;
   context: string;
+  prompt: string;
+  explanation: string;
   clause: string;
   clauseGloss?: string;
   issue: string;
@@ -24,9 +26,9 @@ export interface ReviewCase {
 }
 
 export const verdictLabel: Record<Verdict, string> = {
-  approvable: "No issue flagged",
-  not_approvable: "Request edit",
-  insufficient_information: "Ask for more information",
+  approvable: "Let it proceed",
+  not_approvable: "Request an edit",
+  insufficient_information: "Ask for a fact",
 };
 
 /** Author-supplied condensed cases and recorded outputs. Never generated in the browser. */
@@ -34,8 +36,10 @@ export const cases: ReviewCase[] = [
   {
     id: "cc9dfccbdf4f57fe4a61bc0e6acd188a3052162684beee7007cd0fe9bf850b36-2",
     country: "US",
-    title: "When does the service fee start?",
+    title: "Fee timing",
     context: "US · Class A shares. Check whether both sentences can be true for the same purchase. Condensed case, seed 0.",
+    prompt: "One sentence says the service fee starts the day an account opens. The next says it cannot start that day.",
+    explanation: "The two sentences give incompatible start dates for the same service fee, so the reviewer should request a correction.",
     clause: "Service fees generally begin accruing immediately after account establishment. For the same shares, the next sentence says that they never begin accruing immediately.",
     issue: "One purchase cannot follow both schedules. The reviewer should reconcile the fee language.",
     reference: "not_approvable",
@@ -55,8 +59,10 @@ export const cases: ReviewCase[] = [
   {
     id: "cc9dfccbdf4f57fe4a61bc0e6acd188a3052162684beee7007cd0fe9bf850b36-6",
     country: "US",
-    title: "Which offer amount applies?",
+    title: "Missing balance for a buyback offer",
     context: "US · Interval fund. A percentage depends on a dated condition. Condensed case, seed 0.",
+    prompt: "The fund must offer to buy back at least 5% of shares. Its draft offers 5% if net assets were positive on October 15, 2026, and 4% otherwise. The filing does not give that day’s balance.",
+    explanation: "The offer amount depends on the missing October 15 balance, so the reviewer needs that fact before deciding which percentage applies.",
     clause: "If net assets were positive on October 15, 2026, the repurchase offer is 5%. Otherwise it is 4%. The filing omits the balance for that date.",
     issue: "The supplied rule allows 5% to 25%. Ask whether net assets were positive on the specified date. Only the 5% branch meets that minimum.",
     reference: "insufficient_information",
@@ -76,8 +82,10 @@ export const cases: ReviewCase[] = [
   {
     id: "af9a04a81970336d3e302aecacceb15195660abb86242dd0435b32baa2755b5a-0",
     country: "BR",
-    title: "Does valuation imply conversion?",
+    title: "Unit value and conversion",
     context: "Brazil · Artigos 13 e 14. The reviewer must distinguish two processes. Condensed case, seed 0.",
+    prompt: "One clause explains how to calculate the value of a unit. Another says the fund does not convert units when investors put money in or take money out. Valuing and converting units are separate processes.",
+    explanation: "Valuing units and converting them are separate processes, so these clauses do not conflict.",
     clause: "O valor da cota é calculado conforme o Anexo da Classe. A Subclasse I não realiza conversão de cotas para aplicações e resgates.",
     clauseGloss: "The class annex determines the unit value. Subclass I does not convert units for subscriptions or redemptions.",
     issue: "The reference finds no contradiction. Calculating a unit value and converting units for subscriptions or redemptions are different activities.",
@@ -96,8 +104,10 @@ export const cases: ReviewCase[] = [
   {
     id: "b82d1a3ac17d52d77eaad1877c5cc401caf2c6b31868513dc26c6df6014f7b07-2",
     country: "BR",
-    title: "Can this offering close partially?",
+    title: "Conflicting offering clauses",
     context: "Brazil · Cláusulas 2.6 e 2.7 address the same offering. Condensed case, seed 0.",
+    prompt: "One clause says the offering cannot go ahead if only some shares are sold. The next says it can.",
+    explanation: "The draft both forbids and permits a partial offering, so the reviewer should request an edit that resolves the contradiction.",
     clause: "2.6 · Não será admitida distribuição parcial.\n2.7 · Na Oferta será admitida distribuição parcial.",
     clauseGloss: "Clause 2.6 forbids partial distribution. Clause 2.7 permits it for this offering.",
     issue: "The draft both forbids and permits a partial distribution. A reviewer should resolve the inconsistency before the filing proceeds.",
@@ -114,6 +124,14 @@ export const cases: ReviewCase[] = [
     baseVerdict: "not_approvable",
   },
 ];
+
+/** The reading order is explicit so recorded references stay attached to their case IDs. */
+export const demoCaseIds = [
+  "cc9dfccbdf4f57fe4a61bc0e6acd188a3052162684beee7007cd0fe9bf850b36-6",
+  "b82d1a3ac17d52d77eaad1877c5cc401caf2c6b31868513dc26c6df6014f7b07-2",
+  "af9a04a81970336d3e302aecacceb15195660abb86242dd0435b32baa2755b5a-0",
+  "cc9dfccbdf4f57fe4a61bc0e6acd188a3052162684beee7007cd0fe9bf850b36-2",
+] as const;
 
 export interface WhiteCircleExample {
   id: string;
@@ -209,6 +227,109 @@ export const combinedCounts: Record<Model, readonly [number, number]> = {
   "RL A": [340, 202],
   "RL B": [355, 208],
 };
+
+export const modelComparisonRows = [
+  ["Correct / 900", "261", "329", "340", "355"],
+  ["Accuracy", "29.00%", "36.56%", "37.78%", "39.44%"],
+  ["Strict finding F1 per case", "4.47%", "16.19%", "21.06%", "22.61%"],
+  ["Verdict macro-F1", "17.71%", "35.84%", "36.93%", "38.57%"],
+  ["False approvals / 600 needing action", "0", "115", "202", "208"],
+  ["Reference findings matched / 846", "90", "97", "87", "95"],
+] as const;
+
+export interface SubgroupModelResult {
+  correct: number;
+  accuracyPct: number;
+  strictF1Pct: number;
+  falseApprovals: number;
+}
+
+export interface CountryFundRow {
+  country: "BR" | "US";
+  fundType: string;
+  filing: string;
+  family: string;
+  cases: number;
+  decisions: number;
+  needsAction: number;
+  results: Record<Model, SubgroupModelResult>;
+}
+
+/** Exact author-supplied aggregates. Percentages are recorded to two decimals. */
+const countryFundCsv = `country,fund_type,filing,family,cases,decisions,needs_action,base_correct,base_accuracy_pct,base_strict_f1_pct,base_false_approvals,sft_correct,sft_accuracy_pct,sft_strict_f1_pct,sft_false_approvals,a_correct,a_accuracy_pct,a_strict_f1_pct,a_false_approvals,b_correct,b_accuracy_pct,b_strict_f1_pct,b_false_approvals
+BR,,,,150,450,300,113,25.11,1.04,0,168,37.33,12.32,51,174,38.67,18.03,96,182,40.44,19.55,96
+BR,Receivables (FIDC),,,85,255,177,76,29.8,1.36,0,96,37.65,10.43,16,97,38.04,16.2,42,101,39.61,17.9,40
+BR,Receivables (FIDC),BR-01,BR-F08,8,24,18,7,29.17,5.07,0,9,37.5,7.64,1,11,45.83,18.75,2,12,50.0,23.61,2
+BR,Receivables (FIDC),BR-02,BR-F10,13,39,27,16,41.03,0.51,0,16,41.03,8.72,5,16,41.03,17.95,11,15,38.46,18.97,11
+BR,Receivables (FIDC),BR-04,BR-F04,9,27,18,3,11.11,0.0,0,7,25.93,3.33,0,8,29.63,16.67,3,8,29.63,16.05,2
+BR,Receivables (FIDC),BR-07,BR-F14,9,27,15,2,7.41,0.74,0,2,7.41,0.0,3,4,14.81,7.41,4,4,14.81,7.41,4
+BR,Receivables (FIDC),BR-10,BR-F13,10,30,21,7,23.33,1.12,0,17,56.67,20.0,2,18,60.0,20.0,3,19,63.33,23.33,3
+BR,Receivables (FIDC),BR-12,BR-F12,13,39,30,17,43.59,2.12,0,17,43.59,11.71,1,15,38.46,15.56,8,15,38.46,17.09,8
+BR,Receivables (FIDC),BR-13,BR-F07,10,30,18,4,13.33,0.0,0,11,36.67,16.67,2,10,33.33,19.44,3,12,40.0,23.89,3
+BR,Receivables (FIDC),BR-14,BR-F01,13,39,30,20,51.28,1.75,0,17,43.59,12.56,2,15,38.46,13.85,8,16,41.03,13.85,7
+BR,Private equity (FIP),,,37,111,72,25,22.52,0.8,0,43,38.74,12.46,17,46,41.44,16.82,25,47,42.34,16.82,27
+BR,Private equity (FIP),BR-03,BR-F06,13,39,30,17,43.59,2.27,0,15,38.46,1.28,7,17,43.59,7.69,8,17,43.59,7.69,9
+BR,Private equity (FIP),BR-08,BR-F05,9,27,18,5,18.52,0.0,0,9,33.33,14.81,8,9,33.33,14.81,12,8,29.63,14.81,13
+BR,Private equity (FIP),BR-09,BR-F09,7,21,12,0,0.0,0.0,0,11,52.38,26.98,1,9,42.86,23.81,4,11,52.38,23.81,3
+BR,Private equity (FIP),BR-15,BR-F02,8,24,12,3,12.5,0.0,0,8,33.33,15.28,1,11,45.83,27.78,1,11,45.83,27.78,2
+BR,Fixed income,,,13,39,27,8,20.51,0.43,0,14,35.9,18.8,12,13,33.33,24.36,19,15,38.46,28.63,19
+BR,Fixed income,BR-11,BR-F11,13,39,27,8,20.51,0.43,0,14,35.9,18.8,12,13,33.33,24.36,19,15,38.46,28.63,19
+BR,Equity,,,8,24,12,2,8.33,0.69,0,9,37.5,19.44,2,10,41.67,27.78,5,11,45.83,31.25,5
+BR,Equity,BR-05,BR-F03,8,24,12,2,8.33,0.69,0,9,37.5,19.44,2,10,41.67,27.78,5,11,45.83,31.25,5
+BR,Real estate (FII),,,7,21,12,2,9.52,0.0,0,6,28.57,14.29,4,8,38.1,23.81,5,8,38.1,23.81,5
+BR,Real estate (FII),BR-06,BR-F15,7,21,12,2,9.52,0.0,0,6,28.57,14.29,4,8,38.1,23.81,5,8,38.1,23.81,5
+US,,,,150,450,300,148,32.89,7.9,0,161,35.78,20.06,64,166,36.89,24.09,106,173,38.44,25.67,112
+US,Equity,,,78,234,147,64,27.35,8.82,0,68,29.06,21.87,36,85,36.32,29.49,47,87,37.18,29.87,51
+US,Equity,US-02,US-F08,7,21,15,2,9.52,3.17,0,9,42.86,28.57,5,9,42.86,33.33,7,8,38.1,33.33,8
+US,Equity,US-03,US-F01,9,27,15,3,11.11,0.0,0,4,14.81,20.99,5,5,18.52,24.69,7,5,18.52,24.07,7
+US,Equity,US-04,US-F01,4,12,0,0,0.0,0.0,0,3,25.0,25.0,0,6,50.0,50.0,0,6,50.0,50.0,0
+US,Equity,US-06,US-F04,18,54,42,26,48.15,10.66,0,18,33.33,15.43,6,22,40.74,20.56,6,22,40.74,22.84,7
+US,Equity,US-07,US-F04,3,9,3,2,22.22,0.0,0,0,0.0,0.0,1,3,33.33,33.33,1,6,66.67,66.67,1
+US,Equity,US-09,US-F08,9,27,15,1,3.7,0.0,0,3,11.11,11.11,9,7,25.93,25.93,10,7,25.93,25.93,10
+US,Equity,US-10,US-F08,19,57,42,24,42.11,19.33,0,23,40.35,37.13,8,24,42.11,39.59,12,23,40.35,34.04,14
+US,Equity,US-13,US-F04,6,18,12,3,16.67,16.67,0,5,27.78,11.11,2,4,22.22,11.11,4,5,27.78,16.67,4
+US,Equity,US-15,US-F04,3,9,3,3,33.33,2.22,0,3,33.33,22.22,0,5,55.56,40.74,0,5,55.56,29.63,0
+US,Private equity / venture capital,,,25,75,45,30,40.0,15.23,0,36,48.0,28.18,6,36,48.0,29.33,9,36,48.0,33.51,10
+US,Private equity / venture capital,US-01,US-F05,18,54,42,27,50.0,11.89,0,24,44.44,18.77,4,23,42.59,18.52,7,23,42.59,24.32,8
+US,Private equity / venture capital,US-11,US-F03,2,6,0,0,0.0,0.0,0,4,66.67,66.67,0,4,66.67,66.67,0,4,66.67,66.67,0
+US,Private equity / venture capital,US-12,US-F09,5,15,3,3,20.0,33.33,0,8,53.33,46.67,2,9,60.0,53.33,2,9,60.0,53.33,2
+US,Credit,,,20,60,45,25,41.67,3.22,0,27,45.0,14.11,11,24,40.0,14.0,19,27,45.0,18.89,19
+US,Credit,US-14,US-F02,20,60,45,25,41.67,3.22,0,27,45.0,14.11,11,24,40.0,14.0,19,27,45.0,18.89,19
+US,Multi-strategy,,,17,51,39,19,37.25,3.07,0,24,47.06,18.63,2,16,31.37,13.73,16,18,35.29,16.01,17
+US,Multi-strategy,US-08,US-F06,17,51,39,19,37.25,3.07,0,24,47.06,18.63,2,16,31.37,13.73,16,18,35.29,16.01,17
+US,Other,,,10,30,24,10,33.33,0.0,0,6,20.0,0.0,9,5,16.67,6.67,15,5,16.67,3.33,15
+US,Other,US-05,US-F07,10,30,24,10,33.33,0.0,0,6,20.0,0.0,9,5,16.67,6.67,15,5,16.67,3.33,15`;
+
+function subgroupResult(values: number[], offset: number): SubgroupModelResult {
+  return {
+    correct: values[offset] ?? 0,
+    accuracyPct: values[offset + 1] ?? 0,
+    strictF1Pct: values[offset + 2] ?? 0,
+    falseApprovals: values[offset + 3] ?? 0,
+  };
+}
+
+export const countryFundRows: CountryFundRow[] = countryFundCsv.split("\n").slice(1).map((line) => {
+  const fields = line.split(",");
+  const country = fields[0];
+  if (country !== "BR" && country !== "US") throw new Error("Unknown country in recorded subgroup data");
+  const values = fields.slice(7).map(Number);
+  return {
+    country,
+    fundType: fields[1] ?? "",
+    filing: fields[2] ?? "",
+    family: fields[3] ?? "",
+    cases: Number(fields[4]),
+    decisions: Number(fields[5]),
+    needsAction: Number(fields[6]),
+    results: {
+      Base: subgroupResult(values, 0),
+      SFT: subgroupResult(values, 4),
+      "RL A": subgroupResult(values, 8),
+      "RL B": subgroupResult(values, 12),
+    },
+  };
+});
 
 export const splitSeedRows = [
   ["Strict test · 0", "93 / 0", "102 / 40", "102 / 71", "112 / 74"],

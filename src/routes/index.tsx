@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 import type { ReactNode } from "react";
 import { Demo } from "@/components/review/demo";
+import { CountryResults } from "@/components/review/country-results";
 import { WhiteCircleReplay } from "@/components/review/white-circle";
 import { SeedExplorer, TradeoffChart } from "@/components/review/charts";
 import { Priv, Sources, Src } from "@/components/review/cite";
 import {
-  combinedCounts,
   modelAndSourceRows,
+  modelComparisonRows,
   pairedDifferenceRows,
   pinnedDatasets,
   platformRows,
@@ -19,6 +21,9 @@ import {
 } from "@/lib/review-data";
 
 export const Route = createFileRoute("/")({
+  validateSearch: z.object({
+    metric: z.string().default("accuracy").catch("accuracy"),
+  }),
   head: () => ({
     meta: [
       { title: "Fund Terms Review — Reviewing investment fund documents before filing" },
@@ -33,7 +38,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const nav = [["reviewers", "Reviewers"], ["results", "Findings"], ["white-circle", "Training scores"], ["try", "Examples"], ["sponsors", "Sponsors"], ["details", "Details"]] as const;
+const nav = [["reviewers", "Reviewers"], ["data", "Data"], ["models", "Models"], ["countries", "Countries"], ["white-circle", "Training scores"], ["try", "Sample draft"], ["sponsors", "Sponsors"], ["details", "Details"]] as const;
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -130,52 +135,12 @@ function Index() {
           <Section id="reviewers" title="What reviewers check">
             <P>Before filing, fund lawyers and compliance teams check that the terms follow the rules, agree with each other and include the facts investors need.</P>
             <P>For example, one test document said a fee starts as soon as an account opens. The next sentence said it can’t start that day. A reviewer would send the draft back to clarify when the fee begins.</P>
-          </Section>
-
-          <Section id="results" title="What we tested">
-            <P>We tested whether a language model could help with this first review. Given a draft and the rules in force at the time, it could recommend an edit, ask for a missing fact or flag no issue. A person remains responsible for the decision.</P>
-            <P>The model trained with White Circle got more decisions right overall, but it also let more documents with problems pass.</P>
-            <div className="max-w-[65ch]">
-              <Table
-                caption="300 Brazilian and US cases · three runs each · 900 decisions"
-                head={["Decision", "Trained on examples", "Further training with White Circle"]}
-                rows={[
-                  ["Correct decisions out of 900", combinedCounts.SFT[0], combinedCounts["RL B"][0]],
-                  ["Missed problems out of 600", combinedCounts.SFT[1], combinedCounts["RL B"][1]],
-                ]}
-                boldLast={false}
-              />
-            </div>
-            <p className="mt-4 max-w-[65ch] text-sm leading-relaxed">With the same further training but without White Circle, the model got 340 decisions right and missed 202 cases that needed action.</p>
-
-            <div className="mt-6">
-              <Details title="Compare all four models">
-                <P>We fixed four checkpoints before testing, then chose B for the competition after seeing the strict test. SFT remains the safety reference. Both RL arms exceeded the proposed false-approval limit.</P>
-                <TradeoffChart />
-                <p className="my-5 max-w-[65ch] text-sm leading-relaxed">On clean cases, B made 146 correct decisions, 60 more than SFT’s 86. Across all 900 decisions, B got 26 more verdicts right overall and let 93 more problems through than SFT. RL A, the control, gained 11 correct verdicts and made 87 more false approvals than SFT.</p>
-                <Table caption="Strict out-of-time test · three seeds combined" head={["Metric", "Base", "SFT", "RL A", "RL B (primary)"]} rows={strictResultRows} />
-                <p className="mt-3 max-w-[65ch] text-sm leading-relaxed">Counts sum three seeds. Table F1 scores average the three seed scores. Micro-F1 pools findings within each seed. Verdict accuracy counts all 900 decisions.</p>
-                <div className="mt-8">
-                  <h3 className="font-serif text-2xl">Results by decoding seed</h3>
-                  <p className="mb-4 mt-1 max-w-[65ch] text-sm">All seeds are combined by default. These controls are separate from the four-case replay, which remains fixed at seed 0.</p>
-                  <SeedExplorer />
-                </div>
-                <div className="mt-8">
-                  <h3 className="font-serif text-2xl">Recorded decisions behind the examples</h3>
-                  <P><span className="mt-3 block">In one Brazilian filing, clause 2.6 forbids partial distribution of the offering and clause 2.7 permits it. SFT identified the contradiction. B returned an empty findings list and approved the filing. In another, B approved a filing where SFT saw a contradiction between calculating a unit value and converting units. <strong>B gave no explanation, so we cannot infer how it decided.</strong></span></P>
-                  <P>The four US and Brazilian replay cases were selected after scoring the strict test at seed 0. The two US examples share one source filing. The models saw full cases and longer prompts; the replay shows condensed clauses and recorded first explanations or questions where available. Demo outputs are recorded BF16 responses at seed 0, with no live inference.</P>
-                </div>
-              </Details>
-            </div>
-          </Section>
-
-          <Section id="why" title="Review context">
-            <P>The regulators are Comissão de Valores Mobiliários (CVM) in Brazil and the Securities and Exchange Commission (SEC) in the US.</P>
-            <Sources>
-              <Src href="https://www.gov.br/pt-br/servicos/registrar-fundo-555-cvm">Brazilian filing procedure</Src>
-              <Src href="https://www.sec.gov/about/divisions-offices/division-investment-management/division-investment-management-disclosure-review-process-frequently-asked-questions">US disclosure review</Src>
-            </Sources>
-            <Details title="How fund reviews work">
+            <Details title="Dated context: regulators and fund reviews">
+              <P>The regulators are Comissão de Valores Mobiliários (CVM) in Brazil and the Securities and Exchange Commission (SEC) in the US.</P>
+              <Sources>
+                <Src href="https://www.gov.br/pt-br/servicos/registrar-fundo-555-cvm">Brazilian filing procedure</Src>
+                <Src href="https://www.sec.gov/about/divisions-offices/division-investment-management/division-investment-management-disclosure-review-process-frequently-asked-questions">US disclosure review</Src>
+              </Sources>
               <P>The CVM catalogue records <Src href="https://dados.cvm.gov.br/dataset/fi-doc-eventual">40,275 fund rule filings in Brazil through November 27, 2026, including repeat submissions</Src>. An unclear fee can change what an investor pays.</P>
               <P>A fiduciary administrator, fund lawyer or asset manager decides whether to request an edit, ask for a missing fact or let a draft proceed. In Brazil, 2bCapital S.A. describes how management drafts the <em>regulamento</em> and circulates it to the board or investment committee before handing it to the administrator. The CVM count covers 22,562 fund or class identifiers and includes resubmissions.</P>
               <Sources>
@@ -195,15 +160,116 @@ function Index() {
             </Details>
           </Section>
 
+          <Section id="change" title="Change from Base to RL B">
+            <div className="grid border-y border-foreground md:grid-cols-3">
+              <div className="border-b border-border p-4 md:border-b-0 md:border-r">
+                <p className="font-serif text-2xl tabular-nums">+10.44 points</p>
+                <h3 className="mt-1 font-semibold">Correct decisions</h3>
+                <p className="mt-1 text-sm leading-relaxed">How often the model chose the expected action.</p>
+              </div>
+              <div className="border-b border-border p-4 md:border-b-0 md:border-r">
+                <p className="font-serif text-2xl tabular-nums">+18.14 points</p>
+                <h3 className="mt-1 font-semibold">Finding F1</h3>
+                <p className="mt-1 text-sm leading-relaxed">How well the list of issues matched the reference.</p>
+              </div>
+              <div className="p-4">
+                <p className="font-serif text-2xl tabular-nums">+20.86 points</p>
+                <h3 className="mt-1 font-semibold">Verdict macro-F1</h3>
+                <p className="mt-1 text-sm leading-relaxed">How well it handled all three decisions, giving each equal weight.</p>
+              </div>
+            </div>
+            <p className="mt-4 max-w-[65ch] text-sm leading-relaxed">All changes are percentage points. Base is the original Nemotron model. RL B is the version trained with examples and then with White Circle checks.</p>
+            <p className="mt-3 max-w-[65ch] border-l-4 border-destructive pl-4 text-sm font-semibold leading-relaxed">RL B also let more drafts with problems pass.</p>
+          </Section>
+
+          <Section id="data" title="How we built the data">
+            <P>We started with Brazilian and US filings that passed two model reviews. A clean label means no issue found under the supplied rules. It doesn’t mean a regulator approved the document.</P>
+            <ol className="my-6 grid items-stretch gap-2 md:grid-cols-[1fr_auto_1.5fr_auto_1fr] md:gap-3" aria-label="From an original filing to a labeled case">
+              <li className="border-t-4 border-foreground bg-card p-4"><span className="text-xs font-semibold text-muted-foreground">Step 1</span><p className="mt-1 font-serif text-xl">Original filing</p></li>
+              <li aria-hidden="true" className="text-center font-serif text-2xl">→</li>
+              <li className="border-t-4 border-foreground bg-card p-4"><span className="text-xs font-semibold text-muted-foreground">Step 2</span><p className="mt-1 font-serif text-xl">Clean version, edited version or version with a missing fact</p></li>
+              <li aria-hidden="true" className="text-center font-serif text-2xl">→</li>
+              <li className="border-t-4 border-primary bg-card p-4"><span className="text-xs font-semibold text-muted-foreground">Step 3</span><p className="mt-1 font-serif text-xl">Expected decision and evidence</p></li>
+            </ol>
+            <P>A draft can conflict with a rule, contradict itself, or lack a fact. Some drafts have several issues. One filing can yield many cases.</P>
+            <div className="overflow-x-auto">
+              <div className="min-w-[40rem]">
+                <Table
+                  caption="Audited data splits"
+                  head={["Split", "Rows or cases", "Filings", "Fund families"]}
+                  rows={[
+                    ["Training", "3,486 rows (3,105 distinct prompts)", "282", "129"],
+                    ["Validation", "300 cases", "36", "21"],
+                    ["Later-dated test", "300 cases", "30", "24"],
+                  ]}
+                  boldLast={false}
+                  numeric={false}
+                />
+              </div>
+            </div>
+            <P><span className="mt-5 block">No shared filings or families between splits. The test uses 150 cases per country, with 50 each for no issue, request an edit and ask for a missing fact. File and review dates from June 1, 2026 onward for the test only.</span></P>
+            <P>Validation selected the starting checkpoint; the later test compared fixed models. The separate RL sample is a training subset: 96 cases, 16 per country per decision, eight saved answers each = 768. Both arms use exactly the same answers.</P>
+            <P>No test examples were used to train these models. OpenRouter supplied generation and screening. Firecrawl supported source checks.</P>
+          </Section>
+
+          <Section id="models" title="How the four models compare">
+            <div className="grid items-stretch gap-3 md:grid-cols-[1fr_auto_1fr_auto_1.35fr]" aria-label="Base leads to SFT, which branches separately to RL A and RL B">
+              <div className="border-t-4 border-foreground bg-card p-4"><h3 className="font-serif text-2xl">Base</h3><p className="mt-2 text-sm leading-relaxed">Original NVIDIA Nemotron 3.5 Lightning.</p></div>
+              <div aria-hidden="true" className="self-center text-center font-serif text-2xl">→</div>
+              <div className="border-t-4 border-foreground bg-card p-4"><h3 className="font-serif text-2xl">SFT</h3><p className="mt-2 text-sm leading-relaxed">Trained on labeled examples.</p></div>
+              <div aria-hidden="true" className="self-center text-center font-serif text-2xl">→</div>
+              <div className="grid gap-3 sm:grid-cols-2 md:grid-cols-1">
+                <div className="border-t-4 border-foreground bg-card p-4"><h3 className="font-serif text-2xl">RL A</h3><p className="mt-2 text-sm leading-relaxed">Continued from SFT with task scores.</p></div>
+                <div className="border-t-4 border-primary bg-card p-4"><h3 className="font-serif text-2xl">RL B</h3><p className="mt-2 text-sm leading-relaxed">Continued from the same SFT with task scores and White Circle deductions.</p></div>
+              </div>
+            </div>
+            <p className="mt-4 max-w-[65ch] text-sm leading-relaxed">Halo ran all training on Modal, and NVIDIA Brev ran evaluation.</p>
+            <P><span className="mt-4 block"><strong>SFT</strong> means supervised fine-tuning: training on labeled examples. <strong>RL</strong> means reinforcement learning: further training guided by scores. <strong>F1</strong> balances how completely issues were found against how precisely they were identified. Verdict macro-F1 gives each of the three decisions equal weight.</span></P>
+            <P>We ran each test case three times. The 900 decisions come from the same 300 cases.</P>
+            <div className="overflow-x-auto">
+              <div className="min-w-[44rem]">
+                <Table caption="Later-dated test · three recorded runs per case" head={["Metric", "Base", "SFT", "RL A", "RL B"]} rows={modelComparisonRows} />
+              </div>
+            </div>
+            <P><span className="mt-5 block">Base never cleared a draft. RL B correctly cleared 146 of 300 clean drafts but also cleared 208 of 600 that needed action. Empty lists earn full finding credit on clean cases. That helps explain why finding F1 rose even though B matched two fewer actual issues than SFT.</span></P>
+            <P>The B–A comparison isolates the additional White Circle check more closely than comparisons with SFT: 15 more correct decisions and six more false approvals. There was one training run per arm, so the comparison does not establish cause.</P>
+
+            <Details title="Seed, validation, uncertainty and selection details">
+              <P>We fixed four checkpoints before testing, then chose B for the competition after seeing the strict test. SFT remains the safety reference. Both RL arms exceeded the proposed false-approval limit.</P>
+              <TradeoffChart />
+              <p className="my-5 max-w-[65ch] text-sm leading-relaxed">On clean cases, B made 146 correct decisions, 60 more than SFT’s 86. Across all 900 decisions, B got 26 more verdicts right overall and let 93 more problems through than SFT. RL A, the control, gained 11 correct verdicts and made 87 more false approvals than SFT.</p>
+              <div className="overflow-x-auto"><div className="min-w-[44rem]"><Table caption="Detailed strict out-of-time test · three seeds combined" head={["Metric", "Base", "SFT", "RL A", "RL B (primary)"]} rows={strictResultRows} /></div></div>
+              <p className="mt-3 max-w-[65ch] text-sm leading-relaxed">Counts sum three seeds. Table F1 scores average the three seed scores. Micro-F1 pools findings within each seed. Verdict accuracy counts all 900 decisions.</p>
+              <div className="mt-8">
+                <h3 className="font-serif text-2xl">Results by decoding seed</h3>
+                <p className="mb-4 mt-1 max-w-[65ch] text-sm">All seeds are combined by default. These controls are separate from the four-case replay and the country table, which remain fixed across the same three runs.</p>
+                <SeedExplorer />
+              </div>
+            </Details>
+          </Section>
+
+          <Section id="countries" title="Results by country and fund type">
+            <P>Brazil and the United States are always visible. Choose one measure, then expand a country to see its five fund categories and a category to see its anonymous filings.</P>
+            <CountryResults />
+            <p className="mt-4 max-w-[65ch] text-sm leading-relaxed">Small groups describe these filings only. Several examples may come from one filing. A filing is not necessarily a distinct fund.</p>
+            <p className="mt-3 max-w-[65ch] text-sm leading-relaxed">Filing IDs are anonymous source identifiers. An optional family code, such as BR-F08, groups related filings when available; it is not a fund name. These results are fixed across the three runs and do not change with the seed controls. Subtotal and detail rows must not be added together.</p>
+          </Section>
+
           <Section id="white-circle" title="How White Circle changed training scores">
             <P>The original scoring rule gave partial credit for a correct decision, even when the explanation was wrong. White Circle checked the answer against the draft and reduced the score for unsupported claims or unhelpful questions.</P>
             <WhiteCircleReplay />
             <p className="mt-4 max-w-[65ch] text-sm leading-relaxed">White Circle cut scores for 88 of 768 training answers. These examples show the recorded changes during training. We haven’t proved it prevents the same mistakes on new filings.</p>
           </Section>
 
-          <Section id="try" title="Four examples from the test">
+          <Section id="try" title="Reviewing a sample draft">
             <P>These examples compare a reader’s decision with the recorded model responses.</P>
             <Demo />
+            <div className="mt-5">
+              <Details title="Recorded examples and selection">
+                <P>In one Brazilian filing, clause 2.6 forbids partial distribution of the offering and clause 2.7 permits it. SFT identified the contradiction. B returned an empty findings list and approved the filing. In another, B approved a filing where SFT saw a contradiction between calculating a unit value and converting units. <strong>B gave no explanation, so we cannot infer how it decided.</strong></P>
+                <P>The four US and Brazilian replay cases were selected after scoring the strict test at seed 0. The two US examples share one source filing. The models saw full cases and longer prompts; the replay shows condensed clauses and recorded first explanations or questions where available. Demo outputs are recorded BF16 responses at seed 0, with no live inference.</P>
+              </Details>
+            </div>
           </Section>
 
           <Section id="sponsors" title="Sponsor tracks">
@@ -220,7 +286,7 @@ function Index() {
                 <p className="text-sm leading-relaxed"><strong>Three training runs</strong>, each on eight B200 GPUs. Both follow-up runs used the same 768 answers.</p>
               </div>
               <div className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
-                <h3 className="font-serif text-xl"><DetailLink target="data-details"><strong>3 · OpenRouter</strong></DetailLink></h3>
+                <h3 className="font-serif text-xl"><a href="#data" className="font-bold text-primary underline"><strong>3 · OpenRouter</strong></a></h3>
                 <p className="text-sm leading-relaxed">We used separate models to write cases and check the original filings. Each source needed two clean votes.</p>
                 <p className="text-sm leading-relaxed"><strong>1,386 filings screened</strong>. Reviewers accepted 368 before the checks for overlap.</p>
               </div>

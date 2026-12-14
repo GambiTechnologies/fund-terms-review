@@ -35,3 +35,4 @@ use the editor.
 - Repository-local references render as plain citations (Doc), private HF artifacts as unlinked names (Priv), public web sources as links (Src). Why: no broken internal links, nothing private fetched.
 - Fonts are system serif/sans stacks only. Why: the site makes no external network requests.
 - Reader decisions use button-based ARIA radios with arrow-key navigation, not input-backed radio widgets. Why: the development SSR serializer reports style mismatches for hidden radio inputs.
+- Country, fund-category and anonymous filing aggregates live in src/lib/review-data.ts and render through src/components/review/country-results.tsx. Why: one recorded source keeps every hierarchical total and metric consistent.
