@@ -20,7 +20,7 @@ export function WhiteCircleReplay() {
 
   return (
     <div className="mt-6 border-y-2 border-foreground">
-      <div role="group" aria-label="Choose a training example" className="grid border-b border-border sm:grid-cols-3">
+      <div role="group" aria-label="Saved training examples" className="grid border-b border-border sm:grid-cols-3">
         {whiteCircleExamples.map((item, i) => (
           <button
             key={item.id}
@@ -39,7 +39,7 @@ export function WhiteCircleReplay() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
           <div>
             <p className="text-sm font-semibold">Saved training scores · out of 1</p>
-            <p className="mt-1 text-xs text-muted-foreground">Switch White Circle off or on to replay the recorded scores.</p>
+            <p className="mt-1 text-xs text-muted-foreground">The switch replays the recorded scores.</p>
           </div>
           <button
             type="button"
@@ -66,7 +66,7 @@ export function WhiteCircleReplay() {
 
           {example.alternative ? (
             <div>
-              <table className="w-full table-fixed text-sm" aria-label="Saved scores for two answers to An invented conflict">
+              <table className="w-full table-fixed text-sm" aria-label="Saved scores for two answers to Unrelated facts">
                 <caption className="mb-2 text-left text-xs text-muted-foreground">The more useful answer wins the tie.</caption>
                 <thead>
                   <tr className="border-y border-foreground">
@@ -77,7 +77,7 @@ export function WhiteCircleReplay() {
                 </thead>
                 <tbody>
                   <tr className="border-b border-border">
-                    <th scope="row" className="py-3 pr-2 text-left align-top font-normal">Claimed an invented conflict</th>
+                    <th scope="row" className="py-3 pr-2 text-left align-top font-normal">Included an unsupported conflict</th>
                     <td className={`px-1 py-3 text-right tabular-nums ${!on ? "bg-secondary font-semibold" : ""}`}>{example.off}</td>
                     <td className={`py-3 pl-1 text-right tabular-nums ${on ? "bg-secondary font-semibold text-primary" : ""}`}>{example.on}</td>
                   </tr>

@@ -1,8 +1,6 @@
 # Current tasks
 
-- [x] Replace the dense opening and navigation with the requested short judge reading path.
-- [x] Add the three-example White Circle Off/On training-score replay before the quiz.
-- [x] Simplify the demo reveal and default results while retaining exact recorded outputs.
-- [x] Move all four-model results, methods, uncertainty, commands, sources and platform detail into closed sections.
-- [x] Add the visible, linked Sponsor tracks section before the expandable platform ledger.
-- [x] Verify keyboard interactions, closed-by-default details, exact evidence, desktop and phone layout, tests and offline behavior.
+- [x] Replace the pitch-style opening with the requested plain-language report and concise findings table.
+- [x] Rename the White Circle replay, case controls and sponsor labels while preserving all recorded evidence.
+- [x] Retain the technical disclosures, regulator sources and current private model identifiers.
+- [x] Verify navigation, anchors, keyboard interactions, desktop and mobile layout, tests and offline behavior.

@@ -16,7 +16,7 @@ export function TradeoffChart() {
   return (
     <figure className="grid gap-6 md:grid-cols-2" aria-labelledby="tradeoff-cap">
       <div className="border-t-4 border-primary pt-3">
-        <h3 className="font-serif text-2xl">+60 correct approvals</h3>
+        <h3 className="font-serif text-2xl">60 more correct approvals</h3>
         <p className="mb-3 text-sm text-muted-foreground">Clean responses correctly cleared, of {tradeoff.cleanResponses}</p>
         <div className="space-y-2">
           <Bar label="SFT" value={tradeoff.sftCorrectApprovals} max={tradeoff.cleanResponses} tone="muted" />
@@ -24,7 +24,7 @@ export function TradeoffChart() {
         </div>
       </div>
       <div className="border-t-4 border-destructive pt-3">
-        <h3 className="font-serif text-2xl text-destructive">+93 false approvals</h3>
+        <h3 className="font-serif text-2xl text-destructive">93 more false approvals</h3>
         <p className="mb-3 text-sm text-muted-foreground">Responses needing action wrongly cleared, of {tradeoff.responsesNeedingAction}</p>
         <div className="space-y-2">
           <Bar label="SFT" value={tradeoff.sftFalseApprovals} max={tradeoff.responsesNeedingAction} tone="muted" />

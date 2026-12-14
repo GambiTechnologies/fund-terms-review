@@ -24,7 +24,7 @@ export interface ReviewCase {
 }
 
 export const verdictLabel: Record<Verdict, string> = {
-  approvable: "Clear",
+  approvable: "No issue flagged",
   not_approvable: "Request edit",
   insufficient_information: "Ask for more information",
 };
@@ -130,7 +130,7 @@ export interface WhiteCircleExample {
 export const whiteCircleExamples: WhiteCircleExample[] = [
   {
     id: "bad-math",
-    title: "Bad math",
+    title: "Incorrect comparison",
     country: "US",
     summary: "The answer got the decision right but claimed a 1% fee exceeded a 2% limit. 1% is below 2%.",
     explanation: "The decision was right, but the math was wrong. White Circle removed the credit.",
@@ -139,7 +139,7 @@ export const whiteCircleExamples: WhiteCircleExample[] = [
   },
   {
     id: "already-answered",
-    title: "Already answered",
+    title: "Question already answered",
     country: "Brazil · translated",
     summary: "The model asked if payments could start in month 13. The draft already said they could, if funds were available.",
     explanation: "The question repeated the rule instead of checking whether the fund had enough money, so White Circle removed the credit.",
@@ -148,7 +148,7 @@ export const whiteCircleExamples: WhiteCircleExample[] = [
   },
   {
     id: "invented-conflict",
-    title: "An invented conflict",
+    title: "Unrelated facts",
     country: "US",
     summary: "Two answers both caught a 30% offer above a 25% limit. One also claimed that a bank’s accounting work contradicted a deadline. Those facts can both be true.",
     explanation: "The accounting work and deadline can coexist. White Circle deducted points for the unsupported conflict; the alternative asked for the dates and kept its score.",

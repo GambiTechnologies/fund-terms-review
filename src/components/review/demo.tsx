@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type KeyboardEvent } from "react";
 import { cases, isFalseApproval, verdictLabel, type RecordedAnswer, type Verdict } from "@/lib/review-data";
 
 const choices: Verdict[] = ["approvable", "not_approvable", "insufficient_information"];
@@ -66,9 +66,27 @@ export function Demo() {
     setShown(false);
   };
 
+  const choose = (value: Verdict) => {
+    setPick(value);
+    setShown(false);
+  };
+
+  const navigateChoices = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    let nextIndex: number | undefined;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") nextIndex = (index + 1) % choices.length;
+    if (event.key === "ArrowLeft" || event.key === "ArrowUp") nextIndex = (index - 1 + choices.length) % choices.length;
+    if (event.key === "Home") nextIndex = 0;
+    if (event.key === "End") nextIndex = choices.length - 1;
+    if (nextIndex === undefined) return;
+
+    event.preventDefault();
+    choose(choices[nextIndex]!);
+    event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>("[role='radio']")[nextIndex]?.focus();
+  };
+
   return (
     <div className="border-y-2 border-foreground">
-      <div role="group" aria-label="Choose a recorded case" className="grid grid-cols-2 border-b border-border md:grid-cols-4">
+      <div role="group" aria-label="Recorded test examples" className="grid grid-cols-2 border-b border-border md:grid-cols-4">
         {cases.map((k, i) => (
           <button
             key={k.id}
@@ -77,7 +95,7 @@ export function Demo() {
             onClick={() => select(i)}
             className={`min-h-14 border-r border-border p-3 text-left text-sm last:border-r-0 ${i === idx ? "bg-card font-semibold" : "hover:bg-secondary"}`}
           >
-            <span className="block text-xs text-muted-foreground">Draft {i + 1} · {k.country}</span>
+            <span className="block text-xs text-muted-foreground">Example {i + 1} · {k.country}</span>
             <span className="font-serif text-base">{k.title}</span>
           </button>
         ))}
@@ -97,30 +115,41 @@ export function Demo() {
         {c.country === "US" ? <p className="mt-3 text-xs text-muted-foreground">The two US examples come from the same source filing.</p> : null}
 
         <fieldset className="mt-5">
-          <legend className="text-sm font-semibold">Your call</legend>
-          <div className="mt-2 grid gap-2 sm:grid-cols-3">
-            {choices.map((v) => (
-              <label key={v} className={`flex min-h-12 cursor-pointer items-center gap-2 border p-3 text-sm has-focus-visible:outline-2 has-focus-visible:outline-ring ${pick === v ? "border-foreground bg-secondary font-semibold" : "border-border"}`}>
-                <input type="radio" name="call" value={v} checked={pick === v} onChange={() => { setPick(v); setShown(false); }} className="shrink-0 accent-primary" />
+          <legend id="reader-decision" className="text-sm font-semibold">Reader decision</legend>
+          <div role="radiogroup" aria-labelledby="reader-decision" className="mt-2 grid gap-2 sm:grid-cols-3">
+            {choices.map((v, i) => (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={pick === v}
+                tabIndex={pick === v || (pick === null && i === 0) ? 0 : -1}
+                onClick={() => choose(v)}
+                onKeyDown={(event) => navigateChoices(event, i)}
+                className={`flex min-h-12 cursor-pointer items-center gap-2 border p-3 text-left text-sm ${pick === v ? "border-foreground bg-secondary font-semibold" : "border-border"}`}
+              >
+                <span aria-hidden="true" className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-primary">
+                  {pick === v ? <span className="h-2 w-2 rounded-full bg-primary" /> : null}
+                </span>
                 {verdictLabel[v]}
-              </label>
+              </button>
             ))}
           </div>
         </fieldset>
         <div className="mt-4 flex flex-wrap gap-2">
-          <button type="button" onClick={() => setShown(true)} disabled={!pick} aria-controls="review-results" className="min-h-11 bg-foreground px-5 text-sm font-semibold text-background disabled:opacity-40">Check my answer</button>
-          <button type="button" onClick={() => { setPick(null); setShown(false); }} className="min-h-11 border border-foreground px-5 text-sm">Try again</button>
-          <button type="button" onClick={() => select((idx + 1) % cases.length)} className="min-h-11 border border-border px-5 text-sm">Next case</button>
+          <button type="button" onClick={() => setShown(true)} disabled={!pick} aria-controls="review-results" className="min-h-11 bg-foreground px-5 text-sm font-semibold text-background disabled:opacity-40">Compare answers</button>
+          <button type="button" onClick={() => { setPick(null); setShown(false); }} className="min-h-11 border border-foreground px-5 text-sm">Reset</button>
+          <button type="button" onClick={() => select((idx + 1) % cases.length)} className="min-h-11 border border-border px-5 text-sm">Next example</button>
         </div>
 
         <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
-          {shown && pick ? `Results revealed. Your call: ${verdictLabel[pick]}. Expected answer: ${verdictLabel[c.reference]}. Recorded original and trained model results are now shown.` : ""}
+          {shown && pick ? `Recorded answers shown. Reader decision: ${verdictLabel[pick]}. Expected answer: ${verdictLabel[c.reference]}. Recorded original and trained model results are now shown.` : ""}
         </div>
 
         {shown && pick ? (
           <div id="review-results" className="mt-6 border-t border-foreground pt-5" aria-label="Recorded review results">
             <div className="mb-5">
-              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Your call</h4>
+              <h4 className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Reader decision</h4>
               <VerdictTag v={pick} reference={c.reference} />
             </div>
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-4">
@@ -136,7 +165,7 @@ export function Demo() {
             </div>
           </div>
         ) : (
-          <p id="review-results" className="mt-4 text-sm text-muted-foreground">Make your choice to check it against the saved answers.</p>
+          <p id="review-results" className="mt-4 text-sm text-muted-foreground">Recorded answers appear after a reader selects a decision.</p>
         )}
       </div>
       <p className="bg-secondary px-4 py-3 text-xs leading-relaxed">Four examples chosen after testing. You see a summary. The models read the full case. Answers were saved earlier.</p>

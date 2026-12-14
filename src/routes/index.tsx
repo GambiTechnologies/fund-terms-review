@@ -21,11 +21,11 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Fund Terms Review — Can this fund charge a fee on day one?" },
-      { name: "description", content: "Try four saved fund-filing reviews and see how White Circle training changed correct decisions and missed problems." },
+      { title: "Fund Terms Review — Reviewing investment fund documents before filing" },
+      { name: "description", content: "A plain-language report on recorded language-model reviews of investment fund documents and the measured White Circle training tradeoff." },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "Fund Terms Review" },
-      { property: "og:description", content: "A private, hands-on review of saved fund-filing decisions and the White Circle training tradeoff." },
+      { property: "og:title", content: "Reviewing investment fund documents before filing" },
+      { property: "og:description", content: "A private report explaining the review task, four recorded examples and the measured model results." },
       { property: "og:type", content: "article" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -33,19 +33,19 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const nav = [["why", "Why it matters"], ["white-circle", "White Circle"], ["try", "Try a case"], ["results", "Results"], ["sponsors", "Sponsors"], ["details", "Details"]] as const;
+const nav = [["reviewers", "Reviewers"], ["results", "Findings"], ["white-circle", "Training scores"], ["try", "Examples"], ["sponsors", "Sponsors"], ["details", "Details"]] as const;
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="border-t border-foreground py-8 md:py-10">
-      <h2 id={`${id}-h`} className="max-w-4xl font-serif text-3xl leading-tight md:text-4xl">{title}</h2>
+      <h2 id={`${id}-h`} className="max-w-[65ch] font-serif text-3xl leading-tight">{title}</h2>
       <div className="mt-5">{children}</div>
     </section>
   );
 }
 
 function P({ children }: { children: ReactNode }) {
-  return <p className="mb-4 max-w-[68ch] font-serif text-lg leading-relaxed">{children}</p>;
+  return <p className="mb-4 max-w-[65ch] font-serif text-lg leading-relaxed">{children}</p>;
 }
 
 function Details({ id, title, children }: { id?: string; title: string; children: ReactNode }) {
@@ -106,7 +106,7 @@ function CodeBlock({ children, label }: { children: string; label: string }) {
 function Index() {
   return (
     <div className="min-h-screen">
-      <a href="#try" className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-background focus:p-2">Skip to the review demo</a>
+      <a href="#try" className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-background focus:p-2">Skip to the recorded examples</a>
       <header className="sticky top-0 z-20 border-b border-foreground bg-background/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-2 sm:flex-row sm:items-center sm:gap-5">
           <span className="shrink-0 font-serif text-lg font-bold">Fund Terms Review</span>
@@ -121,22 +121,62 @@ function Index() {
           Gambi Technologies · White Circle Halo Competition
         </div>
         <article>
-          <section aria-labelledby="opening-h" className="max-w-5xl py-9 md:py-12">
-            <h1 id="opening-h" className="max-w-4xl font-serif text-5xl leading-[1.03] md:text-7xl">Can this fund charge a fee on day one?</h1>
-            <p className="mt-6 max-w-[62ch] font-serif text-2xl leading-snug">One sentence says the fee starts right away. The next says it can’t start that day.</p>
-            <p className="mt-4 max-w-[68ch] font-serif text-lg leading-relaxed">Fund lawyers and compliance teams need to catch mistakes like this before investors see the terms.</p>
-            <p className="mt-4 max-w-[68ch] text-sm leading-relaxed">We trained Nemotron to suggest one of three actions: let the draft proceed, ask for a change, or request a missing fact.</p>
-            <div className="mt-6 flex flex-wrap items-center gap-4">
-              <a href="#try" className="inline-flex min-h-11 items-center bg-foreground px-5 text-sm font-semibold text-background">Try a case</a>
-              <a href="#white-circle" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">See White Circle at work</a>
-              <a href="#results" className="inline-flex min-h-11 items-center text-sm underline">See results</a>
-            </div>
-            <p className="mt-6 max-w-[68ch] border-l-4 border-destructive py-1 pl-4 text-sm font-semibold">A person must check every decision.</p>
+          <section aria-labelledby="opening-h" className="py-8 md:py-10">
+            <h1 id="opening-h" className="max-w-[65ch] font-serif text-4xl leading-tight md:text-5xl">Reviewing investment fund documents before filing</h1>
+            <p className="mt-6 max-w-[65ch] font-serif text-xl leading-relaxed">An investment fund pools money from many investors. Its documents explain how that money is managed, what fees investors pay and when they can get their money back.</p>
+            <P><span className="mt-4 block">Investment funds are regulated. In Brazil and the United States, the funds we studied must file documents with their regulators. A filing is a formal submission. It doesn’t mean the regulator has approved every clause.</span></P>
           </section>
 
-          <Section id="why" title="Why this matters">
-            <P>Brazil’s regulator recorded <Src href="https://dados.cvm.gov.br/dataset/fi-doc-eventual">40,275 fund rule filings</Src> through November 27, 2026, including repeat submissions. An unclear fee can change what an investor pays.</P>
+          <Section id="reviewers" title="What reviewers check">
+            <P>Before filing, fund lawyers and compliance teams check that the terms follow the rules, agree with each other and include the facts investors need.</P>
+            <P>For example, one test document said a fee starts as soon as an account opens. The next sentence said it can’t start that day. A reviewer would send the draft back to clarify when the fee begins.</P>
+          </Section>
+
+          <Section id="results" title="What we tested">
+            <P>We tested whether a language model could help with this first review. Given a draft and the rules in force at the time, it could recommend an edit, ask for a missing fact or flag no issue. A person remains responsible for the decision.</P>
+            <P>The model trained with White Circle got more decisions right overall, but it also let more documents with problems pass.</P>
+            <div className="max-w-[65ch]">
+              <Table
+                caption="300 Brazilian and US cases · three runs each · 900 decisions"
+                head={["Decision", "Trained on examples", "Further training with White Circle"]}
+                rows={[
+                  ["Correct decisions out of 900", combinedCounts.SFT[0], combinedCounts["RL B"][0]],
+                  ["Missed problems out of 600", combinedCounts.SFT[1], combinedCounts["RL B"][1]],
+                ]}
+                boldLast={false}
+              />
+            </div>
+            <p className="mt-4 max-w-[65ch] text-sm leading-relaxed">With the same further training but without White Circle, the model got 340 decisions right and missed 202 cases that needed action.</p>
+
+            <div className="mt-6">
+              <Details title="Compare all four models">
+                <P>We fixed four checkpoints before testing, then chose B for the competition after seeing the strict test. SFT remains the safety reference. Both RL arms exceeded the proposed false-approval limit.</P>
+                <TradeoffChart />
+                <p className="my-5 max-w-[65ch] text-sm leading-relaxed">On clean cases, B made 146 correct decisions, 60 more than SFT’s 86. Across all 900 decisions, B got 26 more verdicts right overall and let 93 more problems through than SFT. RL A, the control, gained 11 correct verdicts and made 87 more false approvals than SFT.</p>
+                <Table caption="Strict out-of-time test · three seeds combined" head={["Metric", "Base", "SFT", "RL A", "RL B (primary)"]} rows={strictResultRows} />
+                <p className="mt-3 max-w-[65ch] text-sm leading-relaxed">Counts sum three seeds. Table F1 scores average the three seed scores. Micro-F1 pools findings within each seed. Verdict accuracy counts all 900 decisions.</p>
+                <div className="mt-8">
+                  <h3 className="font-serif text-2xl">Results by decoding seed</h3>
+                  <p className="mb-4 mt-1 max-w-[65ch] text-sm">All seeds are combined by default. These controls are separate from the four-case replay, which remains fixed at seed 0.</p>
+                  <SeedExplorer />
+                </div>
+                <div className="mt-8">
+                  <h3 className="font-serif text-2xl">Recorded decisions behind the examples</h3>
+                  <P><span className="mt-3 block">In one Brazilian filing, clause 2.6 forbids partial distribution of the offering and clause 2.7 permits it. SFT identified the contradiction. B returned an empty findings list and approved the filing. In another, B approved a filing where SFT saw a contradiction between calculating a unit value and converting units. <strong>B gave no explanation, so we cannot infer how it decided.</strong></span></P>
+                  <P>The four US and Brazilian replay cases were selected after scoring the strict test at seed 0. The two US examples share one source filing. The models saw full cases and longer prompts; the replay shows condensed clauses and recorded first explanations or questions where available. Demo outputs are recorded BF16 responses at seed 0, with no live inference.</P>
+                </div>
+              </Details>
+            </div>
+          </Section>
+
+          <Section id="why" title="Review context">
+            <P>The regulators are Comissão de Valores Mobiliários (CVM) in Brazil and the Securities and Exchange Commission (SEC) in the US.</P>
+            <Sources>
+              <Src href="https://www.gov.br/pt-br/servicos/registrar-fundo-555-cvm">Brazilian filing procedure</Src>
+              <Src href="https://www.sec.gov/about/divisions-offices/division-investment-management/division-investment-management-disclosure-review-process-frequently-asked-questions">US disclosure review</Src>
+            </Sources>
             <Details title="How fund reviews work">
+              <P>The CVM catalogue records <Src href="https://dados.cvm.gov.br/dataset/fi-doc-eventual">40,275 fund rule filings in Brazil through November 27, 2026, including repeat submissions</Src>. An unclear fee can change what an investor pays.</P>
               <P>A fiduciary administrator, fund lawyer or asset manager decides whether to request an edit, ask for a missing fact or let a draft proceed. In Brazil, 2bCapital S.A. describes how management drafts the <em>regulamento</em> and circulates it to the board or investment committee before handing it to the administrator. The CVM count covers 22,562 fund or class identifiers and includes resubmissions.</P>
               <Sources>
                 <Src href="https://assets.bradesco/content/dam/banco-bradesco/2b-capital/pdfs/2bCapital-Manual-de-Regras-Procedimentos-e-Descricao-de-controles-Internos.pdf#page=6">2bCapital manual, §§6.1.3.1–2</Src>
@@ -155,84 +195,47 @@ function Index() {
             </Details>
           </Section>
 
-          <section id="white-circle" aria-labelledby="white-circle-h" className="border-t border-foreground py-8 md:py-10">
-            <p className="max-w-4xl font-serif text-2xl leading-snug text-primary md:text-3xl">A model can make the right call for the wrong reason. White Circle cut the points it earned for bad advice.</p>
-            <h2 id="white-circle-h" className="mt-5 font-serif text-3xl leading-tight md:text-4xl">How White Circle caught shortcuts</h2>
-            <P><span className="mt-4 block">The training score gave points for the right decision, even when the explanation was wrong. That’s how an answer could game the score.</span></P>
+          <Section id="white-circle" title="How White Circle changed training scores">
+            <P>The original scoring rule gave partial credit for a correct decision, even when the explanation was wrong. White Circle checked the answer against the draft and reduced the score for unsupported claims or unhelpful questions.</P>
             <WhiteCircleReplay />
-            <p className="mt-4 max-w-[72ch] text-sm leading-relaxed">White Circle cut scores for 88 of 768 training answers. These examples show what it blocked during training. We haven’t proved it prevents the same mistakes on new filings.</p>
-          </section>
-
-          <Section id="try" title="What would you do?">
-            <P>Pick a draft. Make your call. Then see how the models answered.</P>
-            <Demo />
+            <p className="mt-4 max-w-[65ch] text-sm leading-relaxed">White Circle cut scores for 88 of 768 training answers. These examples show the recorded changes during training. We haven’t proved it prevents the same mistakes on new filings.</p>
           </Section>
 
-          <Section id="results" title="More correct decisions, more missed problems">
-            <P>We tested 300 Brazilian and US cases three times each. Here’s how our White Circle model compared with the model trained on examples alone.</P>
-            <Table
-              caption="All three runs combined · fixed test of 900 decisions"
-              head={["Decision", "Examples only", "With White Circle"]}
-              rows={[
-                ["Correct decisions out of 900", combinedCounts.SFT[0], combinedCounts["RL B"][0]],
-                ["Missed problems out of 600", combinedCounts.SFT[1], combinedCounts["RL B"][1]],
-              ]}
-            />
-            <p className="mt-4 max-w-[68ch] text-sm leading-relaxed">Only 600 decisions called for a change or a question. The model let 208 of them through.</p>
-            <p className="mt-5 max-w-[68ch] border-l-4 border-destructive pl-4 font-serif text-xl leading-snug"><strong>That’s 26 more correct decisions, but 93 more times the model let a problem through.</strong></p>
-            <p className="mt-4 text-sm font-semibold">We chose this model after seeing the results.</p>
-
-            <div className="mt-6">
-              <Details title="Compare all four models">
-                <P>We fixed four checkpoints before testing, then chose B for the competition after seeing the strict test. SFT remains the safety reference. Both RL arms exceeded the proposed false-approval limit.</P>
-                <TradeoffChart />
-                <p className="my-5 max-w-[68ch] text-sm leading-relaxed">On clean cases, B made 146 correct decisions, 60 more than SFT’s 86. Across all 900 decisions, B got 26 more verdicts right overall and let 93 more problems through than SFT. RL A, the control, gained 11 correct verdicts and made 87 more false approvals than SFT.</p>
-                <Table caption="Strict out-of-time test · three seeds combined" head={["Metric", "Base", "SFT", "RL A", "RL B (primary)"]} rows={strictResultRows} />
-                <p className="mt-3 max-w-[68ch] text-sm leading-relaxed">Counts sum three seeds. Table F1 scores average the three seed scores. Micro-F1 pools findings within each seed. Verdict accuracy counts all 900 decisions.</p>
-                <div className="mt-8">
-                  <h3 className="font-serif text-2xl">Results by decoding seed</h3>
-                  <p className="mb-4 mt-1 max-w-[68ch] text-sm">All seeds are combined by default. These controls are separate from the four-case replay, which remains fixed at seed 0.</p>
-                  <SeedExplorer />
-                </div>
-                <div className="mt-8">
-                  <h3 className="font-serif text-2xl">Recorded decisions behind the examples</h3>
-                  <P><span className="mt-3 block">In one Brazilian filing, clause 2.6 forbids partial distribution of the offering and clause 2.7 permits it. SFT identified the contradiction. B returned an empty findings list and approved the filing. In another, B approved a filing where SFT saw a contradiction between calculating a unit value and converting units. <strong>B gave no explanation, so we cannot infer how it decided.</strong></span></P>
-                  <P>The four US and Brazilian replay cases were selected after scoring the strict test at seed 0. The two US examples share one source filing. The models saw full cases and longer prompts; the replay shows condensed clauses and recorded first explanations or questions where available. Demo outputs are recorded BF16 responses at seed 0, with no live inference.</P>
-                </div>
-              </Details>
-            </div>
+          <Section id="try" title="Four examples from the test">
+            <P>These examples compare a reader’s decision with the recorded model responses.</P>
+            <Demo />
           </Section>
 
           <Section id="sponsors" title="Sponsor tracks">
             <P>Our main entry is <strong>NVIDIA Nemotron post-training</strong>. We trained Nemotron 3.5 Lightning with Halo to review fund documents in English and Portuguese.</P>
             <div className="border-b border-foreground">
               <div className="grid gap-3 border-t border-foreground py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
-                <h3 className="font-serif text-xl"><a href="#white-circle" className="font-bold text-primary underline">1 · Best use of White Circle</a></h3>
-                <p className="text-sm leading-relaxed">A correct decision could still earn points for a bad explanation. White Circle cut that reward.</p>
-                <p className="text-sm leading-relaxed">Scores fell for <strong>88 of 768</strong> answers. <a href="#white-circle" className="font-semibold text-primary underline">See the three examples above.</a></p>
+                <h3 className="font-serif text-xl"><a href="#white-circle" className="font-bold text-primary underline">1 · White Circle</a></h3>
+                <p className="text-sm leading-relaxed">A correct decision could still earn points for a bad explanation. White Circle reduced that reward.</p>
+                <p className="text-sm leading-relaxed">Scores fell for <strong>88 of 768</strong> answers. <a href="#white-circle" className="font-semibold text-primary underline">Three saved-score examples appear above.</a></p>
               </div>
               <div className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
-                <h3 className="font-serif text-xl"><DetailLink target="training-details"><strong>2 · Best use of Modal</strong></DetailLink></h3>
+                <h3 className="font-serif text-xl"><DetailLink target="training-details"><strong>2 · Modal</strong></DetailLink></h3>
                 <p className="text-sm leading-relaxed">We trained one starting model and tested two ways to reward its answers on the same hardware.</p>
                 <p className="text-sm leading-relaxed"><strong>Three training runs</strong>, each on eight B200 GPUs. Both follow-up runs used the same 768 answers.</p>
               </div>
               <div className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
-                <h3 className="font-serif text-xl"><DetailLink target="data-details"><strong>3 · Best use of OpenRouter</strong></DetailLink></h3>
+                <h3 className="font-serif text-xl"><DetailLink target="data-details"><strong>3 · OpenRouter</strong></DetailLink></h3>
                 <p className="text-sm leading-relaxed">We used separate models to write cases and check the original filings. Each source needed two clean votes.</p>
                 <p className="text-sm leading-relaxed"><strong>1,386 filings screened</strong>. Reviewers accepted 368 before the checks for overlap.</p>
               </div>
               <div className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
-                <h3 className="font-serif text-xl"><a href="#try" className="font-bold text-primary underline">4 · Best use of Lovable</a></h3>
-                <p className="text-sm leading-relaxed">Judges can make a decision before seeing how the models answered. They can also switch White Circle on and off to compare saved scores.</p>
-                <p className="text-sm leading-relaxed"><strong>Four recorded cases</strong> and three training examples. No live model required.</p>
+                <h3 className="font-serif text-xl"><a href="#try" className="font-bold text-primary underline">4 · Lovable</a></h3>
+                <p className="text-sm leading-relaxed">The page compares a reader’s decision with recorded model responses and replays saved training scores.</p>
+                <p className="text-sm leading-relaxed"><strong>Four recorded cases</strong> and three training examples. No live model is used.</p>
               </div>
               <div className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
-                <h3 className="font-serif text-xl"><DetailLink target="platforms-details"><strong>5 · Best use of Firecrawl</strong></DetailLink></h3>
+                <h3 className="font-serif text-xl"><DetailLink target="platforms-details"><strong>5 · Firecrawl</strong></DetailLink></h3>
                 <p className="text-sm leading-relaxed">We checked hard-to-read tables and retrieved US filings to test whether a harmless rewrite changed a decision.</p>
                 <p className="text-sm leading-relaxed"><strong>13 SEC filings</strong> retrieved. Four difficult Brazilian pages entered the source collection.</p>
               </div>
               <div className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
-                <h3 className="font-serif text-xl"><DetailLink target="platforms-details"><strong>6 · Best use of Baseten</strong></DetailLink></h3>
+                <h3 className="font-serif text-xl"><DetailLink target="platforms-details"><strong>6 · Baseten</strong></DetailLink></h3>
                 <p className="text-sm leading-relaxed">We tested whether a judge could tell good edits from bad ones.</p>
                 <p className="text-sm leading-relaxed">It accepted <strong>6 of 6</strong> reference edits and <strong>0 of 6</strong> wrong edits. No pilot votes entered the final labels.</p>
               </div>
@@ -240,7 +243,7 @@ function Index() {
           </Section>
 
           <Section id="details" title="Evidence and reproduction">
-            <p className="mb-5 max-w-[68ch] text-sm leading-relaxed">Open a section for the test design, uncertainty, exact sources, private revision IDs and commands.</p>
+            <p className="mb-5 max-w-[65ch] text-sm leading-relaxed">The test design, uncertainty, exact sources, private revision IDs and commands are grouped here.</p>
 
             <Details id="data-details" title="How we built the test">
               <P>Base is NVIDIA’s untuned model. SFT learned from labeled reviews. Two RL arms started from that same SFT checkpoint. A used the task reward alone. B added a White Circle policy deduction. Each model reviewed the same 300 cases at seeds 0, 1 and 2. The cases came from 30 filings in 24 families, with filing and review dates on or after June 1, 2026. Each country contributed 50 cases per verdict.</P>
@@ -267,21 +270,21 @@ function Index() {
               </div>
               <P>B starts from A. If either or both policies flag the answer, <strong>B = max(0, A − 0.20)</strong>. Otherwise B equals A. Held-out scoring uses the benchmark references independently.</P>
               <P>On the measured training sample, White Circle flagged <strong>157 of 768 answers</strong>. Of these, 88 lost reward. Normalizing the rewards changed the weights in 50 groups. In <strong>45</strong>, two distinct answers got the verdict right and the gap in normalized weights shifted by at least 0.25 toward the answer that escaped the deduction. We prioritized these groups when selecting 16 cases per verdict in each country.</P>
-              <p className="mb-5 max-w-[68ch] text-sm leading-relaxed">Provenance for the three replayed examples: measured RL snapshot <code className="break-all">eff861389f6d947e1daaf5e4b2600c94a8ecbf1d</code>; one-based JSONL rows 72 (seed 46), 56 (47), 36 (46 and comparison 44). The score changes provide no evidence of intent.</p>
+              <p className="mb-5 max-w-[65ch] text-sm leading-relaxed">Provenance for the three replayed examples: measured RL snapshot <code className="break-all">eff861389f6d947e1daaf5e4b2600c94a8ecbf1d</code>; one-based JSONL rows 72 (seed 46), 56 (47), 36 (46 and comparison 44). The score changes provide no evidence of intent.</p>
               <h3 className="mb-3 mt-6 font-serif text-2xl">Illustrative worked reward examples</h3>
-              <p className="mb-4 max-w-[68ch] text-sm font-semibold">Illustrative examples only. These illustrate the calculation; they are not additional measured outcomes.</p>
+              <p className="mb-4 max-w-[65ch] text-sm font-semibold">Illustrative examples only. These illustrate the calculation; they are not additional measured outcomes.</p>
               <Table caption="Worked reward examples" head={["Example", "Findings score", "A", "B"]} rows={workedRewardRows} boldLast={false} />
               <h3 className="mb-4 mt-8 font-serif text-2xl">Selected training sample</h3>
               <Table caption="Training prompts · selected sample information" head={["Training prompts", "Brazil", "US", "Total"]} rows={trainingSampleRows} />
               <h3 className="mt-8 font-serif text-2xl">Earlier attempts and remaining checks</h3>
               <P><span className="mt-3 block">V3 and V4 trained on 998 groups with zero required rejections and collapsed toward single verdicts. V5-A restored balance but doubled false approvals against V2 (54 to 108) on a different split. V5-B stopped before training. Early V6 policies missed planted errors in two calibration rounds. On a later retry, all 87 flagged answers already scored zero. Partial verdict credit gave the deduction room to act. The final wording still needs independent calibration and blinded bilingual review of question quality on new filings.</span></P>
-              <p className="max-w-[68ch] border-l-4 border-destructive pl-4 text-sm leading-relaxed"><strong>No proof of reward-hacking prevention.</strong> The 45/96 figure describes the selected training signal, not a measured test outcome.</p>
+              <p className="max-w-[65ch] border-l-4 border-destructive pl-4 text-sm leading-relaxed"><strong>Reward hacking</strong> means receiving credit without providing a sound answer. The recorded score changes do not establish intent or prove that reward hacking is prevented on new filings. The 45/96 figure describes the selected training signal, not a measured test outcome.</p>
             </Details>
 
             <Details title="Scores and uncertainty">
               <Table caption="Paired differences across the same cases" head={["Paired difference", "Strict finding F1 per case, pp (95% CI)", "Verdict accuracy, pp (95% CI)", "Change in false approvals / 600"]} rows={pairedDifferenceRows} boldLast={false} />
               <P><span className="mt-4 block">Intervals resample all 24 fund families 1,000 times with seed 1234, keeping each family’s cases and seeds together. We trained each arm once. Neither arm’s accuracy gain over SFT reached the 5% threshold in exploratory one-sided family tests (Holm-adjusted p = 0.2607 for A and 0.1143 for B). Both arms exceeded our proposed one-percentage-point tolerance for extra approvals on required rejections. <strong>The B-minus-A interval is exploratory after selection, unadjusted and outside the nine-test Holm family.</strong></span></P>
-              <p className="my-4 max-w-[68ch] text-sm">Each cell gives correct verdicts out of 300 and false approvals out of 200. The three strict-test rows repeat the same cases. Validation uses a separate 300.</p>
+              <p className="my-4 max-w-[65ch] text-sm">Each cell gives correct verdicts out of 300 and false approvals out of 200. The three strict-test rows repeat the same cases. Validation uses a separate 300.</p>
               <Table caption="Split and decoding seed" head={["Split and decoding seed", "Base", "SFT", "RL A", "RL B (primary)"]} rows={splitSeedRows} />
               <P><span className="mt-4 block">On validation, A and B gained four and nine correct verdicts over SFT, with 21 and 27 additional false approvals. Strict per-case F1 was 3.18%, 18.66%, 21.66% and 22.68% for Base, SFT, A and B. Each RL arm matched 28 reference findings against SFT’s 32.</span></P>
               <P>Strict matching checks finding type, text overlap and applicable provisions. A parsed empty list earns full credit on a clean case. An unparsed answer earns zero. Both RL arms improved per-case F1 by returning more correct empty lists, while <strong>SFT matched more reference findings on cases with issues than either arm</strong>. B got 20 fewer required rejections and 14 fewer requests for information right than SFT. Of B’s 208 false approvals, 96 were Brazilian and 112 were US responses.</P>
@@ -311,7 +314,7 @@ function Index() {
             </Details>
 
             <Details id="platforms-details" title="Platforms used">
-              <p className="mb-4 max-w-[68ch] text-sm leading-relaxed">Measured platform and partner usage, including credits, costs and unverified items.</p>
+              <p className="mb-4 max-w-[65ch] text-sm leading-relaxed">Measured platform and partner usage, including credits, costs and unverified items.</p>
               <Table caption="Platform · work and measured usage" head={["Platform", "Work and measured usage"]} rows={platformRows} boldLast={false} numeric={false} />
             </Details>
           </Section>
