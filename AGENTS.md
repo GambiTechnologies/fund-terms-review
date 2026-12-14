@@ -37,3 +37,6 @@ use the editor.
 - Reader decisions use button-based ARIA radios with arrow-key navigation, not input-backed radio widgets. Why: the development SSR serializer reports style mismatches for hidden radio inputs.
 - Country, fund-category and anonymous filing aggregates live in src/lib/review-data.ts and render through src/components/review/country-results.tsx. Why: one recorded source keeps every hierarchical total and metric consistent.
 - Main model and country results use labeled two-column definition-list grids below md and retain full-width tables at md and above. Why: all four scores stay visible on phones without horizontal scrolling.
+
+- Platform evidence lives in src/lib/sponsor-data.ts and renders through one /sponsors/$slug route; recorded model and dataset pins remain in review-data.ts. Why: all 14 pages share typed local facts without third-party calls.
+- Article evidence deep links open ancestor disclosures after navigation or reload. Why: platform citations must reach visible evidence with browser back support.

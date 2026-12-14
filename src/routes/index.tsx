@@ -1,6 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { z } from "zod";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { sponsors, getSponsor } from "@/lib/sponsor-data";
 import { Demo } from "@/components/review/demo";
 import { CountryResults } from "@/components/review/country-results";
 import { WhiteCircleReplay } from "@/components/review/white-circle";
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const nav = [["reviewers", "Reviewers"], ["data", "Data"], ["models", "Models"], ["countries", "Countries"], ["white-circle", "Training scores"], ["try", "Sample draft"], ["sponsors", "Sponsors"], ["details", "Details"]] as const;
+const nav = [["reviewers", "Reviewers"], ["data", "Data"], ["models", "Models"], ["countries", "Countries"], ["white-circle", "Training scores"], ["try", "Sample draft"], ["sponsors", "Sponsors"], ["platforms-details", "Platforms"], ["details", "Details"]] as const;
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -60,21 +61,6 @@ function Details({ id, title, children }: { id?: string; title: string; children
       <summary className="min-h-12 cursor-pointer py-3 font-serif text-xl font-semibold">{title}</summary>
       <div className="pb-6 pt-2">{children}</div>
     </details>
-  );
-}
-
-function DetailLink({ target, children }: { target: string; children: ReactNode }) {
-  return (
-    <a
-      href={`#${target}`}
-      onClick={() => {
-        const details = document.getElementById(target);
-        if (details instanceof HTMLDetailsElement) details.open = true;
-      }}
-      className="font-semibold text-primary underline"
-    >
-      {children}
-    </a>
   );
 }
 
@@ -110,6 +96,18 @@ function CodeBlock({ children, label }: { children: string; label: string }) {
 }
 
 function Index() {
+  const hash = useLocation({ select: (location) => location.hash });
+  useEffect(() => {
+    if (!hash) return;
+    const target = document.getElementById(hash);
+    if (!target) return;
+    let node: HTMLElement | null = target;
+    while (node) {
+      if (node instanceof HTMLDetailsElement) node.open = true;
+      node = node.parentElement;
+    }
+    target.scrollIntoView({ block: "start" });
+  }, [hash]);
   return (
     <div className="min-h-screen">
       <a href="#try" className="sr-only focus:not-sr-only focus:absolute focus:z-30 focus:bg-background focus:p-2">Skip to the recorded examples</a>
@@ -136,7 +134,7 @@ function Index() {
           <Section id="reviewers" title="What reviewers check">
             <P>Before filing, fund lawyers and compliance teams check that the terms follow the rules, agree with each other and include the facts investors need.</P>
             <P>For example, one test document said a fee starts as soon as an account opens. The next sentence said it can’t start that day. A reviewer would send the draft back to clarify when the fee begins.</P>
-            <Details title="Dated context: regulators and fund reviews">
+            <Details id="context-sources" title="Dated context: regulators and fund reviews">
               <P>The regulators are Comissão de Valores Mobiliários (CVM) in Brazil and the Securities and Exchange Commission (SEC) in the US.</P>
               <Sources>
                 <Src href="https://www.gov.br/pt-br/servicos/registrar-fundo-555-cvm">Brazilian filing procedure</Src>
@@ -288,39 +286,26 @@ function Index() {
           </Section>
 
           <Section id="sponsors" title="Sponsor tracks">
-            <P>Our main entry is <strong>NVIDIA Nemotron post-training</strong>. We trained Nemotron 3.5 Lightning with Halo to review fund documents in English and Portuguese.</P>
+            <P>Our main entry is <Link to="/sponsors/$slug" params={{ slug: "nvidia" }} className="font-semibold text-primary underline">NVIDIA Nemotron post-training</Link>. We trained Nemotron 3.5 Lightning with Halo to review fund documents in English and Portuguese.</P>
             <div className="border-b border-foreground">
-              <div className="grid gap-3 border-t border-foreground py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
-                <h3 className="font-serif text-xl"><a href="#white-circle" className="font-bold text-primary underline">1 · White Circle</a></h3>
-                <p className="text-sm leading-relaxed">A correct decision could still earn points for a bad explanation. White Circle reduced that reward.</p>
-                <p className="text-sm leading-relaxed">Scores fell for <strong>88 of 768</strong> answers. <a href="#white-circle" className="font-semibold text-primary underline">Three saved-score examples appear above.</a></p>
-              </div>
-              <div className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
-                <h3 className="font-serif text-xl"><DetailLink target="training-details"><strong>2 · Modal</strong></DetailLink></h3>
-                <p className="text-sm leading-relaxed">We trained one starting model and tested two ways to reward its answers on the same hardware.</p>
-                <p className="text-sm leading-relaxed"><strong>Three training runs</strong>, each on eight B200 GPUs. Both follow-up runs used the same 768 answers.</p>
-              </div>
-              <div className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
-                <h3 className="font-serif text-xl"><a href="#data" className="font-bold text-primary underline"><strong>3 · OpenRouter</strong></a></h3>
-                <p className="text-sm leading-relaxed">We used separate models to write cases and check the original filings. Each source needed two clean votes.</p>
-                <p className="text-sm leading-relaxed"><strong>1,386 filings screened</strong>. Reviewers accepted 368 before the checks for overlap.</p>
-              </div>
-              <div className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
-                <h3 className="font-serif text-xl"><a href="#try" className="font-bold text-primary underline">4 · Lovable</a></h3>
-                <p className="text-sm leading-relaxed">The page compares a reader’s decision with recorded model responses and replays saved training scores.</p>
-                <p className="text-sm leading-relaxed"><strong>Three recorded cases</strong> and three training examples. No live model is used.</p>
-              </div>
-              <div className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
-                <h3 className="font-serif text-xl"><DetailLink target="platforms-details"><strong>5 · Firecrawl</strong></DetailLink></h3>
-                <p className="text-sm leading-relaxed">We checked hard-to-read tables and retrieved US filings to test whether a harmless rewrite changed a decision.</p>
-                <p className="text-sm leading-relaxed"><strong>13 SEC filings</strong> retrieved. Four difficult Brazilian pages entered the source collection.</p>
-              </div>
-              <div className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_1.4fr_1.2fr] md:gap-6">
-                <h3 className="font-serif text-xl"><DetailLink target="platforms-details"><strong>6 · Baseten</strong></DetailLink></h3>
-                <p className="text-sm leading-relaxed">We tested whether a judge could tell good edits from bad ones.</p>
-                <p className="text-sm leading-relaxed">It accepted <strong>6 of 6</strong> reference edits and <strong>0 of 6</strong> wrong edits. No pilot votes entered the final labels.</p>
-              </div>
+              {sponsors.slice(0, 6).map((sponsor, index) => <div key={sponsor.slug} className="grid gap-3 border-t border-border py-5 md:grid-cols-[1fr_2fr] md:gap-6">
+                <div><h3 className="font-serif text-xl"><Link to="/sponsors/$slug" params={{ slug: sponsor.slug }} className="font-semibold text-primary underline">{index + 1} · {sponsor.name}</Link></h3><p className="mt-2 text-xs text-muted-foreground">Best use of {sponsor.name}</p></div>
+                <p className="text-sm leading-relaxed">{sponsor.result}</p>
+              </div>)}
             </div>
+            <h3 className="mt-6 font-serif text-xl">Other platforms and tools</h3>
+            <ul className="mt-3 grid gap-x-8 gap-y-4 sm:grid-cols-2">
+              {sponsors.slice(7).map((sponsor) => <li key={sponsor.slug} className="text-sm"><Link to="/sponsors/$slug" params={{ slug: sponsor.slug }} className="font-semibold text-primary underline">{sponsor.name}</Link><span className="mt-1 block text-muted-foreground">{sponsor.role}</span></li>)}
+            </ul>
+            <p className="mt-4 max-w-[65ch] text-sm leading-relaxed">These supporting roles are not additional competition-track entries. Nebius served rewrite drafts through OpenRouter only.</p>
+          </Section>
+
+          <Section id="platforms-details" title="Platforms used">
+            <p className="mb-4 max-w-[65ch] text-sm leading-relaxed">Development and scoring used separate tools. This visible ledger retains the measured usage windows, billing qualifications and secondary services. Provider amounts overlap the routing ledger and should not be added again. Platform pages distinguish models, hosts, routing and billing.</p>
+            <Table caption="Platform · work and measured usage" head={["Platform", "Work and measured usage"]} rows={platformRows.map(([name, usage]) => {
+              const slug = name === "NVIDIA Brev" ? "nvidia" : name === "Hugging Face Hub" ? "hugging-face" : name === "OpenAI and Codex" ? "openai" : sponsors.find((sponsor) => sponsor.name === name)?.slug;
+              return [slug && getSponsor(slug) ? <Link key={name} to="/sponsors/$slug" params={{ slug }} className="text-primary underline">{name}</Link> : name, usage];
+            })} boldLast={false} numeric={false} />
           </Section>
 
           <Section id="details" title="Evidence and reproduction">
@@ -337,7 +322,7 @@ function Index() {
               </Sources>
             </Details>
 
-            <Details title="White Circle training details">
+            <Details id="white-circle-details" title="White Circle training details">
               <P>Halo’s offline GRPO weights each answer relative to the other seven for that prompt. A scores invalid or wrong verdicts at 0 and valid correct approvals at 1. For a valid correct verdict needing action, <strong>A = 0.20 + 0.80 × findings score</strong>. A matched finding earns 0.20 for type and clause, 0.40 for evidence and 0.40 for the edit or question. To get the findings score, double the sum of these credits and divide by the total number of proposed and reference findings. Each reference can match once.</P>
               <div className="my-6 grid gap-4 md:grid-cols-2">
                 <div className="border-t-4 border-primary pt-3">
@@ -362,7 +347,7 @@ function Index() {
               <p className="max-w-[65ch] border-l-4 border-destructive pl-4 text-sm leading-relaxed"><strong>Reward hacking</strong> means receiving credit without providing a sound answer. The recorded score changes do not establish intent or prove that reward hacking is prevented on new filings. The 45/96 figure describes the selected training signal, not a measured test outcome.</p>
             </Details>
 
-            <Details title="Scores and uncertainty">
+            <Details id="seed-results" title="Scores and uncertainty">
               <Table caption="Paired differences across the same cases" head={["Paired difference", "Strict finding F1 per case, pp (95% CI)", "Verdict accuracy, pp (95% CI)", "Change in false approvals / 600"]} rows={pairedDifferenceRows} boldLast={false} />
               <P><span className="mt-4 block">Intervals resample all 24 fund families 1,000 times with seed 1234, keeping each family’s cases and seeds together. We trained each arm once. Neither arm’s accuracy gain over SFT reached the 5% threshold in exploratory one-sided family tests (Holm-adjusted p = 0.2607 for A and 0.1143 for B). Both arms exceeded our proposed one-percentage-point tolerance for extra approvals on required rejections. <strong>The B-minus-A interval is exploratory after selection, unadjusted and outside the nine-test Holm family.</strong></span></P>
               <p className="my-4 max-w-[65ch] text-sm">Each cell gives correct verdicts out of 300 and false approvals out of 200. The three strict-test rows repeat the same cases. Validation uses a separate 300.</p>
@@ -376,7 +361,7 @@ function Index() {
               <h3 className="font-serif text-2xl">Train SFT and RL B</h3>
               <P><span className="mt-3 block">We adapted Halo’s eight-GPU expert-parallel LoRA recipe. SFT used 3,486 rows (3,105 distinct prompts), rank 32, alpha 64, a 98,304-token limit, peak learning rate 0.0001 and one epoch. Step 29 had the lowest validation loss. Both RL arms used learning rate 0.00001 and KL weight 0.04. Training answers were sampled from SFT with seeds 42–49, temperature 0.7 and top-p 0.95. Both RL arms processed the same 96 groups in the same order, eight answers per group, 64 answers per update and 12 updates per arm. Each saw 193,483 unmasked answer tokens. All three runs used seed 42.</span></P>
               <Sources><Src href="https://github.com/whitecircle/halo/blob/2edfc96f20515d17341b90bbee25ac3186076df2/scripts/benchmarks/reference/configs/nemotron-3.5-lightning-sft-lora-ep8.yaml">Upstream Halo reference config</Src></Sources>
-              <P>Use Halo and whitehalo 1.3.0 at training checkout <code className="break-all">f657d803a6b1dd9c75305c80897bbab766d3dcbb</code>. These release commands assume anonymous access to the pinned inputs. While they remain private, supply local snapshots to the B command with <code>--model-dir</code> and <code>--data-dir</code>. Use fresh output directories outside the checkout. From its root, the first command retrains the audited SFT. The second independently retrains B from the pinned SFT weights and measured reward pair, using the effective config <code className="break-all">fund_terms/training/rl/config/grpo_v6_b.yaml</code>. This B entry point runs locally on the training GPUs without Modal.</P>
+              <P>Use Halo and whitehalo 1.3.0 at training checkout <code className="break-all">f3f7926e3b10a13ace265e74b94e71d6eba788d5</code>. These release commands assume anonymous access to the pinned inputs. While they remain private, supply local snapshots to the B command with <code>--model-dir</code> and <code>--data-dir</code>. Use fresh output directories outside the checkout. From its root, the first command retrains the audited SFT. The second independently retrains B from the pinned SFT weights and measured reward pair, using the effective config <code className="break-all">fund_terms/training/rl/config/grpo_v6_b.yaml</code>. This B entry point runs locally on the training GPUs without Modal.</P>
               <CodeBlock label="Commands to retrain SFT and RL B">{trainCommands}</CodeBlock>
               <p className="mb-3 mt-6 text-sm text-muted-foreground">The following pinned Hub datasets are private rerun inputs. They are displayed as unlinked text and are never fetched by this page.</p>
               <Table
@@ -394,10 +379,6 @@ function Index() {
               <P><span className="mt-3 block">The weights inherit OpenMDW 1.1. The Halo License covers Halo and Apache-2.0 covers our separate code. Public redistribution rights for fund-authored text and generated labels remain under review.</span></P>
             </Details>
 
-            <Details id="platforms-details" title="Platforms used">
-              <p className="mb-4 max-w-[65ch] text-sm leading-relaxed">Measured platform and partner usage, including credits, costs and unverified items.</p>
-              <Table caption="Platform · work and measured usage" head={["Platform", "Work and measured usage"]} rows={platformRows} boldLast={false} numeric={false} />
-            </Details>
           </Section>
         </article>
       </main>
