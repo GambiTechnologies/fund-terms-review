@@ -64,7 +64,7 @@
   --color-chart-5: var(--chart-5);
   --color-risk-soft: var(--risk-soft);
   --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-sans: Lato, "Segoe UI", Arial, sans-serif;
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -77,27 +77,27 @@
 
 :root {
   --radius: 0.125rem;
-  --background: oklch(0.975 0.012 85);
-  --foreground: oklch(0.2 0.025 165);
-  --card: oklch(0.99 0.006 85);
-  --card-foreground: oklch(0.2 0.025 165);
-  --popover: oklch(0.99 0.006 85);
-  --popover-foreground: oklch(0.2 0.025 165);
-  --primary: oklch(0.42 0.075 200);
-  --primary-foreground: oklch(0.985 0.008 85);
-  --secondary: oklch(0.945 0.016 85);
-  --secondary-foreground: oklch(0.2 0.025 165);
-  --muted: oklch(0.945 0.016 85);
-  --muted-foreground: oklch(0.43 0.02 165);
-  --accent: oklch(0.93 0.025 200);
-  --accent-foreground: oklch(0.3 0.06 200);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.294 0.061 252);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.294 0.061 252);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.294 0.061 252);
+  --primary: oklch(0.447 0.183 263);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.965 0.014 254);
+  --secondary-foreground: oklch(0.294 0.061 252);
+  --muted: oklch(0.965 0.014 254);
+  --muted-foreground: oklch(0.482 0.047 252);
+  --accent: oklch(0.965 0.014 254);
+  --accent-foreground: oklch(0.294 0.061 252);
   --destructive: oklch(0.5 0.13 35);
   --destructive-foreground: oklch(0.985 0.008 85);
   --risk-soft: oklch(0.94 0.03 40);
-  --border: oklch(0.82 0.015 120);
-  --input: oklch(0.82 0.015 120);
-  --ring: oklch(0.42 0.075 200);
-  --chart-1: oklch(0.42 0.075 200);
+  --border: oklch(0.896 0.02 248);
+  --input: oklch(0.896 0.02 248);
+  --ring: oklch(0.447 0.183 263);
+  --chart-1: oklch(0.447 0.183 263);
   --chart-2: oklch(0.5 0.13 35);
   --chart-3: oklch(0.55 0.02 165);
   --chart-4: oklch(0.828 0.189 84.429);
@@ -158,13 +158,139 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
   }
-  html { scroll-padding-top: 7rem; }
-  @media (min-width: 640px) {
-    html { scroll-padding-top: 4rem; }
+  html {
+    scroll-padding-top: 1rem;
   }
-  a { text-underline-offset: 3px; }
+  a {
+    text-underline-offset: 3px;
+  }
   :where(a, button, input, summary):focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .draft-paper::before {
+    content: "";
+    position: absolute;
+    right: -1px;
+    top: -1px;
+    width: 2rem;
+    height: 2rem;
+    background: linear-gradient(45deg, var(--border) 49%, var(--secondary) 50%);
+  }
+  .draft-paper small {
+    display: block;
+    padding: 0 1rem 0.6rem 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--muted-foreground);
+    font-weight: 700;
+  }
+  .draft-paper p {
+    font:
+      clamp(19px, 1.68vw, 22px)/1.37 Georgia,
+      "Liberation Serif",
+      serif;
+    margin-top: 0.65rem;
+  }
+  .draft-paper mark {
+    background: linear-gradient(transparent 53%, oklch(0.927 0.098 90) 53%);
+    color: inherit;
+  }
+  .report-lifts strong {
+    font-size: 1.25rem;
+  }
+  .report-lifts span {
+    display: block;
+    font-size: 1rem;
+    line-height: 1.25;
+    color: var(--border);
+  }
+  .report-lifts b {
+    display: block;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+  }
+  .report-lifts div + div {
+    padding-left: clamp(0.9rem, 2vw, 2rem);
+    border-left: 1px solid var(--muted-foreground);
+  }
+  .training-flow,
+  .training-arms {
+    border-left: 2px solid var(--border);
+    margin-left: 0.5rem;
+    padding-left: 1.5rem;
+  }
+  .training-flow p {
+    position: relative;
+  }
+  .training-flow p + p,
+  .training-arms {
+    margin-top: 1.2rem;
+  }
+  .training-flow p::before {
+    position: absolute;
+    content: "";
+    left: calc(-1.5rem - 8px);
+    top: 0.4rem;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--background);
+    border: 2px solid var(--muted-foreground);
+  }
+  .training-arms {
+    border-color: var(--primary);
+  }
+  .training-arms p::before {
+    background: var(--primary);
+    border-color: var(--primary);
+  }
+  .training-flow strong {
+    display: block;
+    font-size: 1.125rem;
+  }
+  .result-grid :is(td, th) {
+    border-bottom: 1px solid var(--border);
+    padding: 0.65rem clamp(0.4rem, 1.05vw, 1rem);
+  }
+  .result-grid thead {
+    background: var(--secondary);
+  }
+  .result-grid th:first-child {
+    text-align: left;
+  }
+  .result-grid td:last-child {
+    background: var(--secondary);
+    color: var(--primary);
+    font-weight: 800;
+  }
+  .result-grid thead th:last-child {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  @media (max-width: 47.99rem) {
+    .report-lifts div + div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-direction: row-reverse;
+      border-left: 0;
+      border-top: 1px solid var(--muted-foreground);
+      margin-top: 0.75rem;
+      padding: 0.75rem 0 0;
+    }
+    .report-lifts span {
+      font-size: 0.9rem;
+    }
+    .result-grid :is(td, th) {
+      padding: 0.5rem 0.16rem;
+    }
+    .result-grid th:first-child {
+      max-width: 29vw;
+      overflow-wrap: anywhere;
+    }
   }
 }

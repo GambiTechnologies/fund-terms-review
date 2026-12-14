@@ -1,5 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { cases, combinedCounts, countryFundRows, demoCaseIds, isFalseApproval, modelComparisonRows, models, seedCounts, whiteCircleExamples, type CountryFundRow, type Seed } from "../lib/review-data";
+import {
+  cases,
+  combinedCounts,
+  countryFundRows,
+  demoCaseIds,
+  isFalseApproval,
+  modelComparisonRows,
+  models,
+  seedCounts,
+  whiteCircleExamples,
+  type CountryFundRow,
+  type Seed,
+} from "../lib/review-data";
 
 function additiveValues(row: CountryFundRow) {
   return [
@@ -12,7 +24,9 @@ function additiveValues(row: CountryFundRow) {
 
 function expectAdditiveSum(children: CountryFundRow[], total: CountryFundRow) {
   const expected = additiveValues(total);
-  const actual = additiveValues(children[0]!).map((_, index) => children.reduce((sum, row) => sum + additiveValues(row)[index]!, 0));
+  const actual = additiveValues(children[0]!).map((_, index) =>
+    children.reduce((sum, row) => sum + additiveValues(row)[index]!, 0),
+  );
   expect(actual).toEqual(expected);
 }
 
@@ -25,6 +39,15 @@ describe("review data", () => {
       expect(reviewCase.answers.b.verdict).toBe(reviewCase.reference);
       expect(isFalseApproval(reviewCase.answers.b.verdict, reviewCase.reference)).toBe(false);
     }
+  });
+
+  it("shows the matched control from the same seed on all three drafts", () => {
+    expect(cases.map((item) => item.answers.a.verdict)).toEqual([
+      "not_approvable",
+      "insufficient_information",
+      "not_approvable",
+    ]);
+    expect(cases[2]!.answers.a.reasonGloss).toBeTruthy();
   });
 
   it("keeps all three demo cases at seed 0 and the US pair on one source", () => {
@@ -51,7 +74,10 @@ describe("review data", () => {
   it("sums each strict-test seed to the combined article totals", () => {
     for (const model of models) {
       for (const metric of [0, 1] as const) {
-        const sum = ([0, 1, 2] as Seed[]).reduce<number>((total, seed) => total + seedCounts[seed][model][metric], 0);
+        const sum = ([0, 1, 2] as Seed[]).reduce<number>(
+          (total, seed) => total + seedCounts[seed][model][metric],
+          0,
+        );
         expect(combinedCounts[model][metric]).toBe(sum);
       }
     }
@@ -62,6 +88,8 @@ describe("review data", () => {
       ["Correct / 900", "261", "329", "340", "355"],
       ["Accuracy", "29.00%", "36.56%", "37.78%", "39.44%"],
       ["Strict finding F1 per case", "4.47%", "16.19%", "21.06%", "22.61%"],
+      ["Finding F1 on cases with issues", "5.71%", "9.95%", "8.92%", "9.58%"],
+      ["Proposed findings", "5,437", "1,072", "835", "842"],
       ["Verdict macro-F1", "17.71%", "35.84%", "36.93%", "38.57%"],
       ["False approvals / 600 needing action", "0", "115", "202", "208"],
       ["Reference findings matched / 846", "90", "97", "87", "95"],
@@ -71,11 +99,15 @@ describe("review data", () => {
   it("sums filings to categories and categories to each country without mixing subtotals", () => {
     for (const country of ["BR", "US"] as const) {
       const total = countryFundRows.find((row) => row.country === country && !row.fundType)!;
-      const categories = countryFundRows.filter((row) => row.country === country && row.fundType && !row.filing);
+      const categories = countryFundRows.filter(
+        (row) => row.country === country && row.fundType && !row.filing,
+      );
       expect(categories).toHaveLength(5);
       expectAdditiveSum(categories, total);
       for (const category of categories) {
-        const filings = countryFundRows.filter((row) => row.country === country && row.fundType === category.fundType && row.filing);
+        const filings = countryFundRows.filter(
+          (row) => row.country === country && row.fundType === category.fundType && row.filing,
+        );
         expectAdditiveSum(filings, category);
       }
     }
@@ -104,11 +136,14 @@ describe("review data", () => {
     for (const row of countryFundRows) {
       for (const model of models) {
         const result = row.results[model];
-        const expected = row.decisions === 0 ? 0 : Math.round((result.correct / row.decisions) * 10_000) / 100;
+        const expected =
+          row.decisions === 0 ? 0 : Math.round((result.correct / row.decisions) * 10_000) / 100;
         expect(result.accuracyPct).toBe(expected);
       }
     }
-    expect(countryFundRows.filter((row) => row.needsAction === 0).map((row) => row.filing)).toEqual(["US-04", "US-11"]);
+    expect(countryFundRows.filter((row) => row.needsAction === 0).map((row) => row.filing)).toEqual(
+      ["US-04", "US-11"],
+    );
   });
 
   it("keeps the three saved White Circle examples and their before/after scores", () => {

@@ -54,7 +54,7 @@ export const sponsors: Sponsor[] = [
     paragraphs: [
       "Halo 1.3.0 ran both training jobs from the same model with the same answers. RL A scored the task. RL B applied two additional checks: did the answer contradict the supplied evidence, and did it ask for information that would not help the reviewer decide? Any flag subtracted 0.20 once, with a floor of zero. For correct decisions requiring action, the decision earned 20% and findings earned up to 80%. A valid correct approval earned 1. A wrong or invalid decision earned zero.",
       "The evidence check flagged 143 of 768 answers (18.6%). The information request check flagged 42 (5.5%). Both fired on 28 answers, which explains the total of 157. We applied the flags to the same saved answers for comparison. Only B used the deduction.",
-      "We screened 672 training groups using 5,816 distinct evidence packets. We favored groups where the gap between two correct answers changed by at least 0.25 in normalized training weight. The final sample used 930 packets and 16 cases per country per decision. An earlier attempt flagged 87 answers that already had zero scores. Before the final screen, we tested policies on 320 calibration answers and 101 answers that had earned points. A separate 96-case retry used 901 packets. Its API window showed $0, which covers only that window.",
+      "We screened 672 training groups using 5,816 distinct evidence packets. We favored groups where the gap between two answers with correct verdicts changed by at least 0.25 in normalized training weight. The final sample used 930 packets and 16 cases per country per decision. An earlier attempt flagged 87 answers that already had zero scores. Before the final screen, we tested policies on 320 calibration answers and 101 answers that had earned points. A separate 96-case retry used 901 packets. Its API window showed $0, which covers only that window.",
       "The three saved examples show which shortcuts lost credit. In one, a supported question kept 0.60 while an unrelated accusation fell from 0.60 to 0.40. This was single-turn offline scoring. The independent test gave B 15 more correct decisions and six more false approvals than A.",
     ],
     tables: [
@@ -66,7 +66,7 @@ export const sponsors: Sponsor[] = [
           ["Score actually fell", "88 of 768"],
           ["Relative training weights changed", "50 of 96 groups"],
           [
-            "Meaningful separation between two distinct correct answers",
+            "Meaningful separation between two distinct answers with correct verdicts",
             "45 of 96 groups, 26 in Brazil and 19 in the US",
           ],
         ],
@@ -76,8 +76,10 @@ export const sponsors: Sponsor[] = [
       "That selection affects how often the checks appear useful. One training run per arm cannot establish that the policy prevented similar errors on new drafts. The final wording still needs independent review. Total service spend was not verified.",
     ],
     paths: [
+      "fund_terms/training/rl/redesign_wc.py",
       "fund_terms/training/rl/config/redesign_policies.json",
-      "fund_terms/training/rl/audited_wc.py",
+      "fund_terms/results/measured-v6.md",
+      "fund_terms/results/question-review.md",
     ],
     evidence: [
       { label: "Replay the three training scores", hash: "white-circle" },
@@ -170,7 +172,7 @@ export const sponsors: Sponsor[] = [
             "Judge calibration",
             "DeepSeek V4.1 Flash",
             "Baseten",
-            "Accepted 6 of 6 reference edits and 0 of 6 wrong edits",
+            "Accepted 6 of 6 reference edits and 0 of 6 wrong edits or unrelated questions",
           ],
           [
             "Early policy calibration",
@@ -188,7 +190,11 @@ export const sponsors: Sponsor[] = [
     limits: [
       "Amounts on provider pages overlap this ledger and should not be added again. Routing, model provision, hosting and billing are separate roles.",
     ],
-    paths: ["fund_terms/dataset/casegen-pipeline", "fund_terms/eval"],
+    paths: [
+      "fund_terms/dataset/casegen-pipeline/casegen/run_generation.py",
+      "fund_terms/dataset/audited/audit_requests.py",
+      "fund_terms/dataset/read_scanned_pages.py",
+    ],
     evidence: [
       { label: "Data splits", hash: "data" },
       { label: "Source-model list", hash: "data-details" },
@@ -204,8 +210,8 @@ export const sponsors: Sponsor[] = [
       "We used Lovable to let reviewers inspect the evidence behind the headline changes. A reader can compare Base, SFT, RL A and RL B, switch between the three decoding seeds, then examine 10 country and fund type groups and 30 anonymous filings. The 900 decisions per model come from 300 cases. We edited the report in Lovable and then connected the GitHub repository for code review and local testing.",
     result: "Three recorded cases and three training-score examples; no live model.",
     paragraphs: [
-      "Try a draft before seeing the recorded answers. The three cases illustrate one correct RL B decision of each kind. We chose these after scoring. The full comparison includes every case. The separate training replay shows how the reward for the same answer changes with the policy.",
-      "The site reads recorded data locally. It does not run inference or send the reader’s decisions to a model. We checked all nine sample choices and the four metric views across 42 country, type and filing rows. The phone layout puts all four model scores underneath each metric.",
+      "Read a draft alongside the recorded decisions from all four models. The three cases illustrate one correct RL B decision of each kind. We chose these after scoring. The full comparison includes every case. The separate training replay shows how the reward for the same answer changes with the policy.",
+      "The site reads recorded data locally. It displays saved outputs without running a model. The three guided examples show four decisions each. The country explorer covers four metrics across 42 country, type and filing rows.",
       "The first two builds used 8.1 workspace credits. That is a partial reading, not the total cost. The project is synchronized with GitHub.",
     ],
     limits: [
@@ -213,7 +219,7 @@ export const sponsors: Sponsor[] = [
     ],
     paths: ["src/lib/review-data.ts", "src/components/review/demo.tsx"],
     evidence: [
-      { label: "Review a sample draft", hash: "try" },
+      { label: "Read the recorded examples", hash: "try" },
       { label: "Training-score replay", hash: "white-circle" },
       { label: "Country results", hash: "countries" },
       { label: "Recorded seed results", hash: "seed-results" },
@@ -226,17 +232,22 @@ export const sponsors: Sponsor[] = [
     title: "Firecrawl — checking source documents",
     role: "Checking source documents · Best use of Firecrawl",
     summary:
-      "When a fee or redemption term moves to the wrong column during PDF extraction, a reviewer can see a problem that the filing never contained. We used an independent extraction to check difficult Brazilian tables before using the text in cases.",
+      "When a fee or redemption term moves to the wrong column during PDF extraction, a reviewer can see a problem that the filing never contained. We compared our extraction with an independent tool on difficult Brazilian tables. Firecrawl passed 7 of 7 table checks and Poppler passed 0 of 7. Both matched 21 of 21 text passages.",
     result:
-      "13 SEC filings retrieved; four difficult Brazilian pages entered the source collection.",
+      "13 SEC filings retrieved. Four difficult Brazilian pages entered the source collection.",
     tables: [
       {
         caption: "Source checks",
         headers: ["Check", "Evidence"],
         rows: [
           [
+            "Table checks",
+            "Seven preselected tables. Firecrawl passed 7 of 7 and Poppler passed 0 of 7.",
+          ],
+          ["Text passages", "21 checked passages. Firecrawl and Poppler each matched 21 of 21."],
+          [
             "Initial comparison",
-            "Six PDFs totaling 190 pages plus a scanned control page. All seven preselected table checks passed. 191 Parse credits.",
+            "Six PDFs totaling 190 pages plus a scanned control page. 191 Parse credits.",
           ],
           [
             "Difficult pages",
@@ -252,7 +263,11 @@ export const sponsors: Sponsor[] = [
     ],
     paragraphs: ["The 307 Parse credits and 13 retrieval credits cover different work."],
     limits: ["Seven targeted checks do not establish the accuracy of every extracted page."],
-    paths: ["fund_terms/dataset/casegen-pipeline", "casegen.govcheck"],
+    paths: [
+      "fund_terms/dataset/casegen-pipeline/casegen/govcheck.py",
+      "fund_terms/dataset/markdown_pdf.py",
+      "fund_terms/dataset/DATASET_PLAN.md",
+    ],
     evidence: [
       { label: "Source notes and models", hash: "data-details" },
       { label: "SEC proposal and context sources", hash: "context-sources" },
@@ -263,28 +278,30 @@ export const sponsors: Sponsor[] = [
   {
     slug: "baseten",
     name: "Baseten",
-    title: "Baseten — a small judge calibration",
+    title: "Baseten — correcting the judge prompt",
     role: "A small judge calibration · Best use of Baseten",
     summary:
-      "Before relying on a model to review suggested fixes, we tested whether it distinguished a reference edit from a deliberately wrong one. We routed DeepSeek V4.1 Flash through OpenRouter to Baseten.",
-    result: "Accepted 6 of 6 reference edits and 0 of 6 wrong edits.",
+      "Before relying on a model to review suggested fixes, we tested whether it could tell a reference edit from a deliberately wrong one. We routed DeepSeek V4.1 Flash through OpenRouter to Baseten. The first prompt accepted 0 of 3 reference edits. We corrected the prompt. It then accepted 6 of 6 reference edits and 0 of 6 wrong edits or unrelated questions.",
+    result:
+      "First prompt accepted 0 of 3 reference edits. The corrected prompt accepted 6 of 6 and 0 of 6 wrong edits or unrelated questions.",
     tables: [
       {
         caption: "Judge calibration",
         headers: ["Input", "Accepted by the judge"],
         rows: [
-          ["Reference fixes", "6 of 6"],
+          ["Reference fixes, first prompt", "0 of 3"],
+          ["Reference fixes, corrected prompt", "6 of 6"],
           ["Deliberately wrong fixes", "0 of 6"],
         ],
       },
     ],
     paragraphs: [
-      "The calibration used $0.0104 of Baseten credit, included in the earlier provider ledger. A separate screening pilot cost an estimated $1.00. No pilot votes entered the audited labels.",
+      "The first prompt rejected every reference edit, so we corrected the prompt and reran the check. The calibration used $0.0104 of Baseten credit, included in the earlier provider ledger. A separate screening pilot cost an estimated $1.00. No pilot votes entered the audited labels.",
     ],
     limits: [
       "This was a small check on the judge. The held-out model scores came from the deterministic evaluator.",
     ],
-    paths: ["fund_terms/eval"],
+    paths: ["fund_terms/eval/configs/eval.example.yaml", "fund_terms/eval/fteval/__main__.py"],
     evidence: [{ label: "Evaluation results", hash: "models" }],
     related: ["openrouter"],
   },
@@ -305,7 +322,10 @@ export const sponsors: Sponsor[] = [
     limits: [
       "Elapsed-time costs are estimates. Historical evaluations used a different test and are separate from the final comparison.",
     ],
-    paths: ["fund_terms/eval"],
+    paths: [
+      "fund_terms/training/sft/configs/nemotron-3.5-lightning-ep8-lora-fund-terms.yaml",
+      "fund_terms/results/strict-oot-v6.md",
+    ],
     evidence: [
       { label: "Main comparison", hash: "models" },
       { label: "Seed results", hash: "seed-results" },
@@ -329,7 +349,7 @@ export const sponsors: Sponsor[] = [
     limits: [
       "Separate writers do not rule out contamination. Task records overlap the routing ledger and are not a new total.",
     ],
-    paths: ["fund_terms/dataset/casegen-pipeline"],
+    paths: ["fund_terms/dataset/casegen-pipeline/casegen/run_generation.py"],
     evidence: [{ label: "Source release and model list", hash: "data-details" }],
     related: ["openrouter", "lovable"],
   },
@@ -348,7 +368,10 @@ export const sponsors: Sponsor[] = [
     limits: [
       "Unresolved ties stayed out of the accepted data. Earlier policy checks predated the final wording.",
     ],
-    paths: ["fund_terms/dataset/casegen-pipeline"],
+    paths: [
+      "fund_terms/dataset/audited/audit_requests.py",
+      "fund_terms/dataset/audited/audit_consensus.py",
+    ],
     evidence: [
       { label: "Data splits", hash: "data" },
       { label: "Review model identifiers", hash: "data-details" },
@@ -369,7 +392,7 @@ export const sponsors: Sponsor[] = [
     limits: [
       "The checks confirm model agreement, not a legal determination. No direct Token Factory usage or per-host cost is claimed.",
     ],
-    paths: ["fund_terms/dataset/casegen-pipeline"],
+    paths: ["fund_terms/dataset/audited/build_reference_test.py"],
     evidence: [{ label: "Original source notes", hash: "data-details" }],
     related: ["openrouter", "firecrawl"],
   },
@@ -388,7 +411,7 @@ export const sponsors: Sponsor[] = [
     limits: [
       "Private identifiers below are plain text, not links. This page does not fetch artifacts. No Hugging Face compute charge is claimed.",
     ],
-    paths: ["src/lib/review-data.ts"],
+    paths: ["fund_terms/REPRODUCE.md", "fund_terms/training/rl/retrain_b.py"],
     evidence: [{ label: "Pinned reproduction inputs", hash: "training-details" }],
     related: ["modal", "nvidia"],
   },

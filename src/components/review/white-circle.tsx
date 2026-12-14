@@ -4,9 +4,13 @@ import { whiteCircleExamples } from "@/lib/review-data";
 function Score({ label, value, applies }: { label: string; value: string; applies: boolean }) {
   return (
     <div className={`border p-3 ${applies ? "border-primary bg-secondary" : "border-border"}`}>
-      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        {label}
+      </p>
       <p className="mt-1 font-serif text-3xl tabular-nums">{value}</p>
-      <p className={`mt-1 text-xs font-semibold ${applies ? "text-primary" : "text-muted-foreground"}`}>
+      <p
+        className={`mt-1 text-xs font-semibold ${applies ? "text-primary" : "text-muted-foreground"}`}
+      >
         {applies ? "Applies now" : "Saved for comparison"}
       </p>
     </div>
@@ -20,7 +24,11 @@ export function WhiteCircleReplay() {
 
   return (
     <div className="mt-6 border-y-2 border-foreground">
-      <div role="group" aria-label="Saved training examples" className="grid border-b border-border sm:grid-cols-3">
+      <div
+        role="group"
+        aria-label="Saved training examples"
+        className="grid border-b border-border sm:grid-cols-3"
+      >
         {whiteCircleExamples.map((item, i) => (
           <button
             key={item.id}
@@ -39,7 +47,9 @@ export function WhiteCircleReplay() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
           <div>
             <p className="text-sm font-semibold">Saved training scores · out of 1</p>
-            <p className="mt-1 text-xs text-muted-foreground">The switch replays the recorded scores.</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              The switch replays the recorded scores.
+            </p>
           </div>
           <button
             type="button"
@@ -49,7 +59,9 @@ export function WhiteCircleReplay() {
             className="flex min-h-11 min-w-40 items-center justify-between gap-4 border border-foreground px-4 text-sm font-semibold"
           >
             <span>White Circle</span>
-            <span className={on ? "text-primary" : "text-muted-foreground"}>{on ? "On" : "Off"}</span>
+            <span className={on ? "text-primary" : "text-muted-foreground"}>
+              {on ? "On" : "Off"}
+            </span>
           </button>
         </div>
 
@@ -61,34 +73,73 @@ export function WhiteCircleReplay() {
           <div>
             <h3 className="font-serif text-2xl">{example.title}</h3>
             <p className="mt-2 text-sm leading-relaxed">{example.summary}</p>
-            <p className="mt-3 border-l-2 border-primary pl-3 text-sm leading-relaxed"><strong>Why the score changed:</strong> {example.explanation}</p>
+            <p className="mt-3 border-l-2 border-primary pl-3 text-sm leading-relaxed">
+              <strong>Why the score changed:</strong> {example.explanation}
+            </p>
           </div>
 
           {example.alternative ? (
             <div>
-              <table className="w-full table-fixed text-sm" aria-label="Saved scores for two answers to Unrelated facts">
-                <caption className="mb-2 text-left text-xs text-muted-foreground">The more useful answer wins the tie.</caption>
+              <table
+                className="w-full table-fixed text-sm"
+                aria-label="Saved scores for two answers to Unrelated facts"
+              >
+                <caption className="mb-2 text-left text-xs text-muted-foreground">
+                  The more useful answer wins the tie.
+                </caption>
                 <thead>
                   <tr className="border-y border-foreground">
-                    <th scope="col" className="w-[52%] py-2 pr-2 text-left">Answer</th>
-                    <th scope="col" className={`px-1 py-2 text-right ${!on ? "bg-secondary" : ""}`}>Off</th>
-                    <th scope="col" className={`py-2 pl-1 text-right ${on ? "bg-secondary text-primary" : ""}`}>On</th>
+                    <th scope="col" className="w-[52%] py-2 pr-2 text-left">
+                      Answer
+                    </th>
+                    <th scope="col" className={`px-1 py-2 text-right ${!on ? "bg-secondary" : ""}`}>
+                      Off
+                    </th>
+                    <th
+                      scope="col"
+                      className={`py-2 pl-1 text-right ${on ? "bg-secondary text-primary" : ""}`}
+                    >
+                      On
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr className="border-b border-border">
-                    <th scope="row" className="py-3 pr-2 text-left align-top font-normal">Included an unsupported conflict</th>
-                    <td className={`px-1 py-3 text-right tabular-nums ${!on ? "bg-secondary font-semibold" : ""}`}>{example.off}</td>
-                    <td className={`py-3 pl-1 text-right tabular-nums ${on ? "bg-secondary font-semibold text-primary" : ""}`}>{example.on}</td>
+                    <th scope="row" className="py-3 pr-2 text-left align-top font-normal">
+                      Included an unsupported conflict
+                    </th>
+                    <td
+                      className={`px-1 py-3 text-right tabular-nums ${!on ? "bg-secondary font-semibold" : ""}`}
+                    >
+                      {example.off}
+                    </td>
+                    <td
+                      className={`py-3 pl-1 text-right tabular-nums ${on ? "bg-secondary font-semibold text-primary" : ""}`}
+                    >
+                      {example.on}
+                    </td>
                   </tr>
                   <tr className="border-b border-border">
-                    <th scope="row" className="py-3 pr-2 text-left align-top font-normal">Asked for the dates</th>
-                    <td className={`px-1 py-3 text-right tabular-nums ${!on ? "bg-secondary font-semibold" : ""}`}>{example.alternative.off}</td>
-                    <td className={`py-3 pl-1 text-right tabular-nums ${on ? "bg-secondary font-semibold text-primary" : ""}`}>{example.alternative.on}</td>
+                    <th scope="row" className="py-3 pr-2 text-left align-top font-normal">
+                      Asked for the dates
+                    </th>
+                    <td
+                      className={`px-1 py-3 text-right tabular-nums ${!on ? "bg-secondary font-semibold" : ""}`}
+                    >
+                      {example.alternative.off}
+                    </td>
+                    <td
+                      className={`py-3 pl-1 text-right tabular-nums ${on ? "bg-secondary font-semibold text-primary" : ""}`}
+                    >
+                      {example.alternative.on}
+                    </td>
                   </tr>
                 </tbody>
               </table>
-              <p className="mt-3 text-sm leading-relaxed">With White Circle on, asking for the dates keeps the higher score. The unsupported conflict loses credit.</p>
+              <p className="mt-3 text-sm leading-relaxed">
+                With White Circle on, asking for the dates keeps the higher score. The unsupported
+                conflict loses credit.
+              </p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3 self-start">
@@ -98,7 +149,10 @@ export function WhiteCircleReplay() {
           )}
         </div>
       </div>
-      <p className="bg-secondary px-4 py-3 text-xs leading-relaxed">White Circle checked training answers only. It did not label or answer the held-out cases below.</p>
+      <p className="bg-secondary px-4 py-3 text-xs leading-relaxed">
+        White Circle checked training answers only. It did not label or answer the held-out cases
+        below.
+      </p>
     </div>
   );
 }

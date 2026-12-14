@@ -82,13 +82,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Fund Terms Review" },
-      { name: "description", content: "Judges’ review desk for a bilingual Nemotron fund-filing reviewer" },
-      { name: "author", content: "Lovable" },
+      {
+        name: "description",
+        content: "Judges’ review desk for a bilingual Nemotron fund-filing reviewer",
+      },
       { property: "og:title", content: "Fund Terms Review" },
-      { property: "og:description", content: "Judges’ review desk for a bilingual Nemotron fund-filing reviewer" },
+      {
+        property: "og:description",
+        content: "Judges’ review desk for a bilingual Nemotron fund-filing reviewer",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "author", content: "Gambi Technologies" },
     ],
     links: [
       {

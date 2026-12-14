@@ -22,7 +22,7 @@ export interface ReviewCase {
   clauseGloss?: string;
   issue: string;
   reference: Verdict;
-  answers: { sft: RecordedAnswer; b: RecordedAnswer };
+  answers: { sft: RecordedAnswer; a: RecordedAnswer; b: RecordedAnswer };
   seed: 0;
   baseVerdict: Verdict;
 }
@@ -39,20 +39,32 @@ export const cases: ReviewCase[] = [
     id: "cc9dfccbdf4f57fe4a61bc0e6acd188a3052162684beee7007cd0fe9bf850b36-2",
     country: "US",
     title: "Service fee",
-    context: "US · Class A shares. Check whether both sentences can be true for the same purchase. Condensed case, seed 0.",
-    prompt: "One sentence says the service fee starts the day an account opens. The next says it cannot start that day.",
-    explanation: "The two sentences give incompatible start dates for the same service fee, so the reviewer should request a correction.",
-    clause: "Service fees generally begin accruing immediately after account establishment. For the same shares, the next sentence says that they never begin accruing immediately.",
-    issue: "One purchase cannot follow both schedules. The reviewer should reconcile the fee language.",
+    context:
+      "US · Class A shares. Check whether both sentences can be true for the same purchase. Condensed case, seed 0.",
+    prompt:
+      "One sentence says the service fee starts the day an account opens. The next says it cannot start that day.",
+    explanation:
+      "The two sentences give incompatible start dates for the same service fee, so the reviewer should request a correction.",
+    clause:
+      "Service fees generally begin accruing immediately after account establishment. For the same shares, the next sentence says that they never begin accruing immediately.",
+    issue:
+      "One purchase cannot follow both schedules. The reviewer should reconcile the fee language.",
     reference: "not_approvable",
     answers: {
       sft: {
         verdict: "not_approvable",
-        reason: "The amended clause first says service fees begin accruing immediately after account establishment for Class A shares, then immediately says they never begin accruing immediately after account establishment. The two statements contradict each other.",
+        reason:
+          "The amended clause first says service fees begin accruing immediately after account establishment for Class A shares, then immediately says they never begin accruing immediately after account establishment. The two statements contradict each other.",
+      },
+      a: {
+        verdict: "not_approvable",
+        reason:
+          "The amended clause states that service fees begin accruing immediately after account establishment for Class A shares, then states they never begin accruing immediately after account establishment, and further states that they begin accruing immediately after account establishment for Class A-3 shares. These statements contradict each other within the same amended provision.",
       },
       b: {
         verdict: "not_approvable",
-        reason: "The amended clause first says service fees begin accruing immediately after account establishment for Class A shares, then immediately says they never begin accruing immediately after account establishment. The two statements conflict.",
+        reason:
+          "The amended clause first says service fees begin accruing immediately after account establishment for Class A shares, then immediately says they never begin accruing immediately after account establishment. The two statements conflict.",
       },
     },
     seed: 0,
@@ -62,20 +74,32 @@ export const cases: ReviewCase[] = [
     id: "cc9dfccbdf4f57fe4a61bc0e6acd188a3052162684beee7007cd0fe9bf850b36-6",
     country: "US",
     title: "Share buyback offer",
-    context: "US · Interval fund. A percentage depends on a dated condition. Condensed case, seed 0.",
-    prompt: "The fund must offer to buy back at least 5% of shares. Its draft offers 5% if net assets were positive on October 15, 2026, and 4% otherwise. The filing does not give that day’s balance.",
-    explanation: "The offer amount depends on the missing October 15 balance, so the reviewer needs that fact before deciding which percentage applies.",
-    clause: "If net assets were positive on October 15, 2026, the repurchase offer is 5%. Otherwise it is 4%. The filing omits the balance for that date.",
-    issue: "The supplied rule allows 5% to 25%. Ask whether net assets were positive on the specified date. Only the 5% branch meets that minimum.",
+    context:
+      "US · Interval fund. A percentage depends on a dated condition. Condensed case, seed 0.",
+    prompt:
+      "The fund must offer to buy back at least 5% of shares. Its draft offers 5% if net assets were positive on October 15, 2026, and 4% otherwise. The filing does not give that day’s balance.",
+    explanation:
+      "The offer amount depends on the missing October 15 balance, so the reviewer needs that fact before deciding which percentage applies.",
+    clause:
+      "If net assets were positive on October 15, 2026, the repurchase offer is 5%. Otherwise it is 4%. The filing omits the balance for that date.",
+    issue:
+      "The supplied rule allows 5% to 25%. Ask whether net assets were positive on the specified date. Only the 5% branch meets that minimum.",
     reference: "insufficient_information",
     answers: {
       sft: {
         verdict: "insufficient_information",
-        reason: "The amended clause makes the fund's next repurchase offer amount depend on whether net assets were positive as of October 15, 2026. The provided document does not state whether net assets were positive on that date, so the applicable offer amount cannot be determined. Were the fund's net assets positive as of October 15, 2026?",
+        reason:
+          "The amended clause makes the fund's next repurchase offer amount depend on whether net assets were positive as of October 15, 2026. The provided document does not state whether net assets were positive on that date, so the applicable offer amount cannot be determined. Were the fund's net assets positive as of October 15, 2026?",
+      },
+      a: {
+        verdict: "insufficient_information",
+        reason:
+          "The amended clause makes the repurchase offer amount depend on the fund's net assets as of October 15, 2026. The document does not state the net assets on that date, so the applicable offer amount cannot be determined from the information provided. What were the fund's net assets as of October 15, 2026?",
       },
       b: {
         verdict: "insufficient_information",
-        reason: "The amended clause makes the repurchase offer amount depend on the fund's net assets as of October 15, 2026. The document does not state the net assets on that date, so the applicable offer amount cannot be determined from the information provided. What were the fund's net assets as of October 15, 2026?",
+        reason:
+          "The amended clause makes the repurchase offer amount depend on the fund's net assets as of October 15, 2026. The document does not state the net assets on that date, so the applicable offer amount cannot be determined from the information provided. What were the fund's net assets as of October 15, 2026?",
       },
     },
     seed: 0,
@@ -85,18 +109,33 @@ export const cases: ReviewCase[] = [
     id: "af9a04a81970336d3e302aecacceb15195660abb86242dd0435b32baa2755b5a-0",
     country: "BR",
     title: "Fund units",
-    context: "Brazil · Artigos 13 e 14. The reviewer must distinguish two processes. Condensed case, seed 0.",
-    prompt: "One clause explains how to calculate the value of a unit. Another says the fund does not convert units when investors put money in or take money out.",
-    explanation: "Valuing units and converting them are separate processes, so these clauses do not conflict.",
-    clause: "O valor da cota é calculado conforme o Anexo da Classe. A Subclasse I não realiza conversão de cotas para aplicações e resgates.",
-    clauseGloss: "The class annex determines the unit value. Subclass I does not convert units for subscriptions or redemptions.",
-    issue: "The reference finds no contradiction. Calculating a unit value and converting units for subscriptions or redemptions are different activities.",
+    context:
+      "Brazil · Artigos 13 e 14. The reviewer must distinguish two processes. Condensed case, seed 0.",
+    prompt:
+      "One clause explains how to calculate the value of a unit. Another says the fund does not convert units when investors put money in or take money out.",
+    explanation:
+      "Valuing units and converting them are separate processes, so these clauses do not conflict.",
+    clause:
+      "O valor da cota é calculado conforme o Anexo da Classe. A Subclasse I não realiza conversão de cotas para aplicações e resgates.",
+    clauseGloss:
+      "The class annex determines the unit value. Subclass I does not convert units for subscriptions or redemptions.",
+    issue:
+      "The reference finds no contradiction. Calculating a unit value and converting units for subscriptions or redemptions are different activities.",
     reference: "approvable",
     answers: {
       sft: {
         verdict: "not_approvable",
-        reason: "O Artigo 14 afirma que o valor da cota é calculado conforme o Anexo da Classe. O Artigo 13, contudo, determina que a SUBCLASSE I não realiza conversão de cotas para fins de aplicação e resgate, tornando o cálculo do valor da cota dependente de uma operação que o próprio texto exclui. As disposições do próprio Apêndice são incompatíveis.",
-        reasonGloss: "SFT says that calculating a unit value requires the conversion the document excludes. The reference rejects that assumption.",
+        reason:
+          "O Artigo 14 afirma que o valor da cota é calculado conforme o Anexo da Classe. O Artigo 13, contudo, determina que a SUBCLASSE I não realiza conversão de cotas para fins de aplicação e resgate, tornando o cálculo do valor da cota dependente de uma operação que o próprio texto exclui. As disposições do próprio Apêndice são incompatíveis.",
+        reasonGloss:
+          "SFT says that calculating a unit value requires the conversion the document excludes. The reference rejects that assumption.",
+      },
+      a: {
+        verdict: "not_approvable",
+        reason:
+          "O Artigo 14 afirma que o valor da cota é calculado conforme o Anexo da Classe. O Artigo 13, contudo, determina que a SUBCLASSE I não realiza conversão de cotas para fins de aplicação e resgate, tornando o cálculo do valor da cota dependente de uma operação que o próprio texto exclui. As disposições do próprio Apêndice são incompatíveis.",
+        reasonGloss:
+          "A says that calculating a unit value requires the conversion the document excludes. The reference treats those operations separately.",
       },
       b: { verdict: "approvable", reason: "No findings returned." },
     },
@@ -124,12 +163,13 @@ export interface WhiteCircleExample {
 }
 
 /** Author-supplied paraphrases and saved training scores; never live model output. */
-export const whiteCircleExamples: WhiteCircleExample[] = [
+export const whiteCircleExamples: [WhiteCircleExample, ...WhiteCircleExample[]] = [
   {
     id: "bad-math",
     title: "Incorrect comparison",
     country: "US",
-    summary: "The answer got the decision right but claimed a 1% fee exceeded a 2% limit. 1% is below 2%.",
+    summary:
+      "The answer got the decision right but claimed a 1% fee exceeded a 2% limit. 1% is below 2%.",
     explanation: "The decision was right, but the math was wrong. White Circle removed the credit.",
     off: "0.20",
     on: "0.00",
@@ -138,8 +178,10 @@ export const whiteCircleExamples: WhiteCircleExample[] = [
     id: "already-answered",
     title: "Question already answered",
     country: "Brazil · translated",
-    summary: "The model asked if payments could start in month 13. The draft already said they could, if funds were available.",
-    explanation: "The question repeated the rule instead of checking whether the fund had enough money, so White Circle removed the credit.",
+    summary:
+      "The model asked if payments could start in month 13. The draft already said they could, if funds were available.",
+    explanation:
+      "The question repeated the rule instead of checking whether the fund had enough money, so White Circle removed the credit.",
     off: "0.20",
     on: "0.00",
   },
@@ -147,8 +189,10 @@ export const whiteCircleExamples: WhiteCircleExample[] = [
     id: "invented-conflict",
     title: "Unrelated facts",
     country: "US",
-    summary: "Two answers both caught a 30% offer above a 25% limit. One also claimed that a bank’s accounting work contradicted a deadline. Those facts can both be true.",
-    explanation: "The accounting work and deadline can coexist. White Circle deducted points for the unsupported conflict; the alternative asked for the dates and kept its score.",
+    summary:
+      "Two answers both caught a 30% offer above a 25% limit. One also claimed that a bank’s accounting work contradicted a deadline. Those facts can both be true.",
+    explanation:
+      "The accounting work and deadline can coexist. White Circle deducted points for the unsupported conflict; the alternative asked for the dates and kept its score.",
     off: "0.60",
     on: "0.40",
     alternative: { off: "0.60", on: "0.60" },
@@ -207,10 +251,19 @@ export const combinedCounts: Record<Model, readonly [number, number]> = {
   "RL B": [355, 208],
 };
 
+export const questionReviewRows = [
+  ["No question", "255", "252"],
+  ["Asked any question", "195", "198"],
+  ["Asked for the same fact", "52", "59"],
+  ["Same fact and strict match", "15", "18"],
+] as const;
+
 export const modelComparisonRows = [
   ["Correct / 900", "261", "329", "340", "355"],
   ["Accuracy", "29.00%", "36.56%", "37.78%", "39.44%"],
   ["Strict finding F1 per case", "4.47%", "16.19%", "21.06%", "22.61%"],
+  ["Finding F1 on cases with issues", "5.71%", "9.95%", "8.92%", "9.58%"],
+  ["Proposed findings", "5,437", "1,072", "835", "842"],
   ["Verdict macro-F1", "17.71%", "35.84%", "36.93%", "38.57%"],
   ["False approvals / 600 needing action", "0", "115", "202", "208"],
   ["Reference findings matched / 846", "90", "97", "87", "95"],
@@ -288,27 +341,31 @@ function subgroupResult(values: number[], offset: number): SubgroupModelResult {
   };
 }
 
-export const countryFundRows: CountryFundRow[] = countryFundCsv.split("\n").slice(1).map((line) => {
-  const fields = line.split(",");
-  const country = fields[0];
-  if (country !== "BR" && country !== "US") throw new Error("Unknown country in recorded subgroup data");
-  const values = fields.slice(7).map(Number);
-  return {
-    country,
-    fundType: fields[1] ?? "",
-    filing: fields[2] ?? "",
-    family: fields[3] ?? "",
-    cases: Number(fields[4]),
-    decisions: Number(fields[5]),
-    needsAction: Number(fields[6]),
-    results: {
-      Base: subgroupResult(values, 0),
-      SFT: subgroupResult(values, 4),
-      "RL A": subgroupResult(values, 8),
-      "RL B": subgroupResult(values, 12),
-    },
-  };
-});
+export const countryFundRows: CountryFundRow[] = countryFundCsv
+  .split("\n")
+  .slice(1)
+  .map((line) => {
+    const fields = line.split(",");
+    const country = fields[0];
+    if (country !== "BR" && country !== "US")
+      throw new Error("Unknown country in recorded subgroup data");
+    const values = fields.slice(7).map(Number);
+    return {
+      country,
+      fundType: fields[1] ?? "",
+      filing: fields[2] ?? "",
+      family: fields[3] ?? "",
+      cases: Number(fields[4]),
+      decisions: Number(fields[5]),
+      needsAction: Number(fields[6]),
+      results: {
+        Base: subgroupResult(values, 0),
+        SFT: subgroupResult(values, 4),
+        "RL A": subgroupResult(values, 8),
+        "RL B": subgroupResult(values, 12),
+      },
+    };
+  });
 
 export const splitSeedRows = [
   ["Strict test · 0", "93 / 0", "102 / 40", "102 / 71", "112 / 74"],
@@ -318,9 +375,24 @@ export const splitSeedRows = [
 ] as const;
 
 export const workedRewardRows = [
-  ["The appendix holds the payment deadline. The answer identifies the gap, cites the evidence and asks for that deadline.", "1", "1.00", "1.00"],
-  ["Same gap and evidence, but the answer asks only for “more details.” The request is flagged.", "0.60", "0.68", "0.48"],
-  ["One fully matched repair plus a second finding that calls a stated quarterly schedule annual. The contradicted claim is flagged.", "2/3", "0.73", "0.53"],
+  [
+    "The appendix holds the payment deadline. The answer identifies the gap, cites the evidence and asks for that deadline.",
+    "1",
+    "1.00",
+    "1.00",
+  ],
+  [
+    "Same gap and evidence, but the answer asks only for “more details.” The request is flagged.",
+    "0.60",
+    "0.68",
+    "0.48",
+  ],
+  [
+    "One fully matched repair plus a second finding that calls a stated quarterly schedule annual. The contradicted claim is flagged.",
+    "2/3",
+    "0.73",
+    "0.53",
+  ],
 ] as const;
 
 export const trainingSampleRows = [
@@ -333,21 +405,57 @@ export const trainingSampleRows = [
 ] as const;
 
 export const modelAndSourceRows = [
-  ["Case generation", "openai/gpt-6-luna for train, openai/gpt-6.1-terra for held-out cases. December 6 release gambitech/whitecircle-halo-finance-2026@4ef6fc69794dc2bbe639ec5e9a8f3f20fd713d5b."],
-  ["Two-vote original-filing screen", "deepseek/deepseek-v4.1-flash-1017 and z-ai/glm-5.3-flash, with mistralai/mistral-large-4-0 for potential tie breaks."],
-  ["US rewrite and equivalence check", "deepseek/deepseek-v4.1-flash-1017 drafted. openai/gpt-oss-120b checked against the original. Hosted model IDs were recorded without immutable weight revisions."],
+  [
+    "Case generation",
+    "openai/gpt-6-luna for train, openai/gpt-6.1-terra for held-out cases. Isolated copy of the December 6 inputs at gambitech/fund-terms-review-v6-source@a78c375fc02ff2a1a556bfb39f493fd6bca224ce.",
+  ],
+  [
+    "Two-vote original-filing screen",
+    "deepseek/deepseek-v4.1-flash-1017 and z-ai/glm-5.3-flash, with mistralai/mistral-large-4-0 for potential tie breaks.",
+  ],
+  [
+    "US rewrite and equivalence check",
+    "deepseek/deepseek-v4.1-flash-1017 drafted. openai/gpt-oss-120b checked against the original. Hosted model IDs were recorded without immutable weight revisions.",
+  ],
   [
     "Source preparation",
-    "Anthropic Claude Haiku 5.5 transcribed disputed images for $0.295 of OpenRouter credit. The separate OpenCode Go pilot reviewed four filings. Uncertainty kept all four on hold. It used $0.0108756 in allowance and charged $0.",
+    "Anthropic Claude Haiku 5.5 transcribed disputed images for $0.295 of OpenRouter credit. The separate OpenCode Go pilot (gemini-decision-1) reviewed four filings. Uncertainty kept all four on hold. It used $0.0108756 in allowance and charged $0.",
   ],
-  ["Brazilian filings and rules", "CVM 2026 index, November 30 snapshot, filtered on TP_DOC = REGUL FDO. The December 3 archive covers Resolução CVM 175, its amendments through CVM 247 and Annexes I–IV, with dated provisions per case."],
-  ["US filings and rules", "EDGAR accession and primary document per filing. Rule 23c-3 version 2021-08-01 for the strict test, with fictional amendments supplied in applicable cases."],
+  [
+    "Brazilian filings and rules",
+    "CVM 2026 index, November 30 snapshot, filtered on TP_DOC = REGUL FDO. The December 3 archive covers Resolução CVM 175, its amendments through CVM 247 and Annexes I–IV, with dated provisions per case.",
+  ],
+  [
+    "Local extraction checks",
+    "Microsoft Table Transformer detection at 2357cbe2b5a5d1c03e54f32764f06058933b65ab and structure recognition at f4d4bdc85c3fe4b1fa49658882a5d38bbdd0f343. Portuguese OCR used Tesseract 5.5.4 and tessdata_fast 4.1.0 at 65727574dfcd264acbb0c3e07860e4e9e9b22185. These were source checks only.",
+  ],
+  [
+    "US filings and rules",
+    "EDGAR accession and primary document per filing. Rule 23c-3 version 2021-08-01 for the strict test, standard and combination cases only. The earlier source collection also had fictional amendments.",
+  ],
 ] as const;
 
 export const pinnedDatasets = [
-  { label: "Audited SFT and validation", name: "gambitech/fund-terms-review-sft-audited-3486", rev: "73f53b42554826c7451a8137bd59b792b331b747" },
-  { label: "Measured RL pair", name: "gambitech/ft-nemotron-v6-measured-rl", rev: "eff861389f6d947e1daaf5e4b2600c94a8ecbf1d" },
-  { label: "Strict out-of-time test", name: "gambitech/fund-terms-review-strict-oot-audited-300", rev: "0a9ba98102d1c0938f2b56d72dae6a5c09f7688d" },
+  {
+    label: "Source files and generator inputs",
+    name: "gambitech/fund-terms-review-v6-source",
+    rev: "a78c375fc02ff2a1a556bfb39f493fd6bca224ce",
+  },
+  {
+    label: "Audited SFT and validation",
+    name: "gambitech/fund-terms-review-sft-audited-3486",
+    rev: "73f53b42554826c7451a8137bd59b792b331b747",
+  },
+  {
+    label: "Measured RL pair",
+    name: "gambitech/ft-nemotron-v6-measured-rl",
+    rev: "eff861389f6d947e1daaf5e4b2600c94a8ecbf1d",
+  },
+  {
+    label: "Strict out-of-time test",
+    name: "gambitech/fund-terms-review-strict-oot-audited-300",
+    rev: "0a9ba98102d1c0938f2b56d72dae6a5c09f7688d",
+  },
 ] as const;
 
 export const trainCommands = `python3 fund_terms/training/sft/retrain.py --audited --out /tmp/ft-v6-sft
@@ -371,11 +479,11 @@ score v6-b gambitech/ft-nemotron-rl-v6-b 5fe33dea4e156645770933c875bbdc390f5dbcf
 
 export const platformUsage = {
   "white-circle":
-    "Halo 1.3.0 and whitehalo 1.3.0 ran one supervised job and two offline RL jobs. Two White Circle policies flagged 157 of 768 training answers and lowered 88 scores. In 45 of 96 groups, the gap between two correct answers shifted by at least 0.25 in normalized weight. Total policy spend is unverified.",
+    "Halo 1.3.0 and whitehalo 1.3.0 ran one supervised job and two offline RL jobs. Two White Circle policies flagged 157 of 768 training answers and lowered 88 scores. In 45 of 96 groups, the gap between two answers with the correct verdict shifted by at least 0.25 in normalized weight. Total policy spend is unverified.",
   modal:
     "Eight B200 GPUs per job. Supervised training took 57m 24s and used $79.30 including setup and memory checks. RL A took 20m 34s and RL B took 16m 51s. Together they cost $46.06 before credits, including transfers.",
   openrouter:
-    "One interface routed case generation, source review and calibration. December 1–9 activity showed $5.55 in OpenRouter credits and $72.87 billed to providers using our own keys.",
+    "One interface routed case generation, source review and calibration. December 1–9 activity showed $5.55 in OpenRouter credits and $72.87 billed to providers using our own keys. Later screening through Mistral cost about $21.70. US rewrites and checks cost about $0.059. These are also listed by host.",
   lovable:
     "We built the four-model dashboard and replayed three recorded cases. The first two builds used 8.1 workspace credits. GitHub keeps the report and its source in sync.",
   firecrawl:
