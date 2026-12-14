@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { Demo } from "@/components/review/demo";
 import { CountryResults } from "@/components/review/country-results";
 import { WhiteCircleReplay } from "@/components/review/white-circle";
-import { SeedExplorer, TradeoffChart } from "@/components/review/charts";
+import { SeedExplorer } from "@/components/review/charts";
 import { Priv, Sources, Src } from "@/components/review/cite";
 import {
   modelAndSourceRows,
@@ -180,7 +180,6 @@ function Index() {
               </div>
             </div>
             <p className="mt-4 max-w-[65ch] text-sm leading-relaxed">All changes are percentage points. Base is the original Nemotron model. RL B is the version trained with examples and then with White Circle checks.</p>
-            <p className="mt-3 max-w-[65ch] border-l-4 border-destructive pl-4 text-sm font-semibold leading-relaxed">RL B also let more drafts with problems pass.</p>
           </Section>
 
           <Section id="data" title="How we built the data">
@@ -247,13 +246,12 @@ function Index() {
                 <Table caption="Later-dated test · three recorded runs per case" head={["Metric", "Base", "SFT", "RL A", "RL B"]} rows={modelComparisonRows} />
               </div>
             </div>
-            <P><span className="mt-5 block">Base never cleared a draft. RL B correctly cleared 146 of 300 clean drafts but also cleared 208 of 600 that needed action. Empty lists earn full finding credit on clean cases. That helps explain why finding F1 rose even though B matched two fewer actual issues than SFT.</span></P>
+            <P><span className="mt-5 block">Base never cleared a draft. RL B correctly cleared 146 of 300 clean drafts and also cleared 208 of 600 that needed action. Empty issue lists earn full finding credit on clean cases, so finding F1 rose even though B matched two fewer actual issues than SFT.</span></P>
             <P>The B–A comparison isolates the additional White Circle check more closely than comparisons with SFT: 15 more correct decisions and six more false approvals. There was one training run per arm, so the comparison does not establish cause.</P>
 
             <Details title="Seed, validation, uncertainty and selection details">
               <P>We fixed four checkpoints before testing, then chose B for the competition after seeing the strict test. SFT remains the safety reference. Both RL arms exceeded the proposed false-approval limit.</P>
-              <TradeoffChart />
-              <p className="my-5 max-w-[65ch] text-sm leading-relaxed">On clean cases, B made 146 correct decisions, 60 more than SFT’s 86. Across all 900 decisions, B got 26 more verdicts right overall and let 93 more problems through than SFT. RL A, the control, gained 11 correct verdicts and made 87 more false approvals than SFT.</p>
+              <p className="my-5 max-w-[65ch] text-sm leading-relaxed">Compared with SFT, RL B made 26 more correct decisions overall. It correctly cleared 60 more clean drafts and falsely cleared 93 more drafts that needed action (208 versus 115 out of 600).</p>
               <div className="overflow-x-auto"><div className="min-w-[44rem]"><Table caption="Detailed strict out-of-time test · three seeds combined" head={["Metric", "Base", "SFT", "RL A", "RL B (primary)"]} rows={strictResultRows} /></div></div>
               <p className="mt-3 max-w-[65ch] text-sm leading-relaxed">Counts sum three seeds. Table F1 scores average the three seed scores. Micro-F1 pools findings within each seed. Verdict accuracy counts all 900 decisions.</p>
               <div className="mt-8">
