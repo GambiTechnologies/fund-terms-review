@@ -403,7 +403,7 @@ function Index() {
           <p className="font-semibold text-foreground">Gambi Technologies · White Circle Halo Competition</p>
           <p>Team lead: @mlemes · Team member: @yankaled</p>
           <p>NVIDIA Nemotron post-training · Track ID: <code>ft-nemotron</code></p>
-          <p>Private workspace preview for judges · unpublished. Recorded outputs only; a person must check every decision.</p>
+          <p>Private workspace preview for judges · unpublished. Recorded model outputs only; a person must check every decision.</p>
         </div>
       </footer>
     </div>
